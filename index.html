@@ -4,11 +4,15 @@
 <meta charset="UTF-8">
 <script>try{var t=localStorage.getItem("itma_tema");if(t)document.documentElement.setAttribute("data-tema",t);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clases</title>
-<link rel="icon" type="image/png" href="ITMA_FONDO_TRADING.png">
+<title>Clases · ITMA Academy</title>
+<meta name="description" content="Plataforma de clases de ITMA Academy para alumnos registrados.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#03060f">
+<link rel="icon" type="image/png" sizes="128x128" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Syne:wght@700;800&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=34">
+<link rel="stylesheet" href="styles.css?v=35">
 </head>
 <body>
 
@@ -41,12 +45,11 @@
 
   <div class="panel" id="panelAlumnos">
     <h2>Alumnos registrados</h2>
-    <p class="hint">Solo ellos pueden entrar. Agrega su correo; si dejas el código vacío, se crea uno solo. Pásale el código al alumno.</p>
+    <p class="hint">Solo ellos pueden entrar. Al agregarlo, le llega por correo una contraseña temporal que debe cambiar en su primer ingreso. Las contraseñas no se pueden ver: si un alumno la olvida, usa «Restablecer clave».</p>
     <div class="row">
       <input type="text" id="anombre" placeholder="Nombre" autocomplete="off">
       <input type="text" id="aapellido" placeholder="Apellido" autocomplete="off">
       <input type="text" id="aemail" placeholder="correo del alumno" autocapitalize="none">
-      <input type="text" id="acode" placeholder="código (opcional)" autocapitalize="none">
       <button class="btn main" id="aok">Agregar alumno</button>
     </div>
     <p id="amsg"></p>
@@ -127,16 +130,16 @@
   <div class="login-box">
     <div class="lhead">
       <h2>Bienvenido a ITMA Academy</h2>
-      <p>Ingresa con el correo con el que te registraron y tu código personal.</p>
+      <p>Ingresa con el correo con el que te registraron y tu contraseña.</p>
     </div>
     <div class="lform" id="lform">
-      <label class="campo"><span>Correo</span>
+      <label class="campo" id="campoEmail"><span>Correo</span>
         <input type="text" id="lemail" placeholder="tucorreo@gmail.com" autocomplete="email" autocapitalize="none" inputmode="email">
       </label>
-      <label class="campo"><span>Código personal</span>
+      <label class="campo"><span id="lcodeLabel">Contraseña</span>
         <div class="pw">
           <input type="password" id="lcode" placeholder="••••••" autocomplete="current-password">
-          <button type="button" id="lver" aria-label="Mostrar u ocultar el código">👁</button>
+          <button type="button" id="lver" aria-label="Mostrar u ocultar la contraseña">👁</button>
         </div>
       </label>
       <button class="btn main" id="lok"><span class="lt">Entrar</span><span class="spin"></span></button>
@@ -174,8 +177,10 @@
     <p class="mail">Correo: <b id="pf-email"></b> <small>(no se puede cambiar)</small></p>
     <input type="text" id="pf-nombre" placeholder="Nombre" autocomplete="given-name">
     <input type="text" id="pf-apellido" placeholder="Apellido" autocomplete="family-name">
-    <input type="password" id="pf-code" placeholder="Nuevo código (déjalo vacío para no cambiarlo)" autocomplete="new-password">
-    <input type="password" id="pf-code2" placeholder="Repite el nuevo código" autocomplete="new-password">
+    <p class="mail">Cambiar contraseña <small>(déjalo vacío para no cambiarla)</small></p>
+    <input type="password" id="pf-actual" placeholder="Contraseña actual" autocomplete="current-password">
+    <input type="password" id="pf-code" placeholder="Nueva contraseña (mínimo 12, con mayúscula, número y símbolo)" autocomplete="new-password">
+    <input type="password" id="pf-code2" placeholder="Repite la nueva contraseña" autocomplete="new-password">
     <p id="pf-msg"></p>
     <div class="prow">
       <button class="btn main" id="pf-ok">Guardar</button>
@@ -194,6 +199,6 @@
   </div>
 </div>
 
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>
