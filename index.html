@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="128x128" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Syne:wght@700;800&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=35">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=37">
 </head>
 <body>
 
@@ -149,10 +149,20 @@
 
 </main>
 
-<div class="login" id="login">
+<div class="login l2" id="login">
+  <section class="l2-izq" aria-hidden="true">
+    <div class="l2-marca"><img src="logo-web.jpg" alt=""><span>ITMA<b>.</b>academy</span></div>
+    <div class="l2-velas"><i class="s" style="--b:20px;--c:18px;--m:10px;--d:0.00s"></i><i class="s" style="--b:37px;--c:29px;--m:17px;--d:0.06s"></i><i class="s" style="--b:54px;--c:40px;--m:24px;--d:0.12s"></i><i class="b" style="--b:41px;--c:51px;--m:13px;--d:0.18s"></i><i class="s" style="--b:58px;--c:22px;--m:20px;--d:0.24s"></i><i class="s" style="--b:75px;--c:33px;--m:27px;--d:0.30s"></i><i class="s" style="--b:62px;--c:44px;--m:16px;--d:0.36s"></i><i class="b" style="--b:79px;--c:55px;--m:23px;--d:0.42s"></i><i class="s" style="--b:96px;--c:26px;--m:12px;--d:0.48s"></i><i class="s" style="--b:83px;--c:37px;--m:19px;--d:0.54s"></i><i class="s" style="--b:100px;--c:48px;--m:26px;--d:0.60s"></i><i class="b" style="--b:117px;--c:19px;--m:15px;--d:0.66s"></i><i class="s" style="--b:104px;--c:30px;--m:22px;--d:0.72s"></i><i class="s" style="--b:121px;--c:41px;--m:11px;--d:0.78s"></i><i class="s" style="--b:138px;--c:52px;--m:18px;--d:0.84s"></i><i class="b" style="--b:125px;--c:23px;--m:25px;--d:0.90s"></i><i class="s" style="--b:142px;--c:34px;--m:14px;--d:0.96s"></i><i class="s" style="--b:159px;--c:45px;--m:21px;--d:1.02s"></i><i class="s" style="--b:146px;--c:56px;--m:10px;--d:1.08s"></i><i class="b" style="--b:163px;--c:27px;--m:17px;--d:1.14s"></i><i class="s" style="--b:180px;--c:38px;--m:24px;--d:1.20s"></i><i class="s" style="--b:167px;--c:49px;--m:13px;--d:1.26s"></i><i class="s" style="--b:184px;--c:20px;--m:20px;--d:1.32s"></i><i class="b" style="--b:201px;--c:31px;--m:27px;--d:1.38s"></i><i class="s" style="--b:188px;--c:42px;--m:16px;--d:1.44s"></i><i class="s" style="--b:205px;--c:53px;--m:23px;--d:1.50s"></i></div>
+    <div class="l2-texto">
+      <span class="l2-chip"><i></i>Mercado abierto 24/7</span>
+      <h1>Aprende a operar<br><span>índices sintéticos</span><br>con método.</h1>
+    </div>
+    <div class="l2-cinta"><div class="l2-pista"><span><b style="color:#22c7f0">Clases grabadas</b> a tu ritmo</span><span><b style="color:#00e6a0">Señales</b> del bot en la app</span><span><b style="color:#f5b942">Psicotrading</b> y gestión de riesgo</span><span><b style="color:#7fe3ff">Comunidad</b> en Telegram</span><span><b style="color:#22c7f0">Clases grabadas</b> a tu ritmo</span><span><b style="color:#00e6a0">Señales</b> del bot en la app</span><span><b style="color:#f5b942">Psicotrading</b> y gestión de riesgo</span><span><b style="color:#7fe3ff">Comunidad</b> en Telegram</span></div></div>
+  </section>
+  <section class="l2-der">
   <div class="login-box">
     <div class="lhead">
-      <h2>Bienvenido a ITMA Academy</h2>
+      <h2>Iniciar sesión</h2>
       <p>Ingresa con el correo con el que te registraron y tu contraseña.</p>
     </div>
     <div class="lform" id="lform">
@@ -165,7 +175,7 @@
           <button type="button" id="lver" aria-label="Mostrar u ocultar la contraseña">👁</button>
         </div>
       </label>
-      <button class="btn main" id="lok"><span class="lt">Entrar</span><span class="spin"></span></button>
+      <button class="btn main" id="lok"><span class="lt">Entrar a mis clases →</span><span class="spin"></span></button>
     </div>
     <div class="cambio-clave" id="primerCambio" style="display:none">
       <label class="campo"><span>Nueva contraseña</span>
@@ -184,6 +194,7 @@
       <button type="button" class="linkbtn" id="lprof" style="display:none">Soy profesor</button>
     </div>
   </div>
+  </section>
 </div>
 
 <div class="pmodal" id="perfil">
@@ -222,6 +233,6 @@
   </div>
 </div>
 
-<script src="app.js?v=24"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>

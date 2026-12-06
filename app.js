@@ -190,6 +190,8 @@
       .map(x => ({ titulo: x.title, id: x.id, locked: x.locked, mod: x.mod || 0 }));
     materiales = lista.filter(x => x.tipo === "pdf")
       .map(x => ({ titulo: x.title, id: x.id, locked: x.locked, mod: x.mod || 0, tipo: "pdf" }));
+    ponerTitulos(clases, "Clase");
+    ponerTitulos(materiales, "Material");
     fillModulos();
     $("nota").textContent = "";
     ocultarLogin();
@@ -366,6 +368,22 @@
     $("lver").textContent = ver ? "🙈" : "👁";
   };
   $("lprof").onclick = () => { modoLogin(!modoProf); };
+
+  // Quita la extensión y los nombres automáticos (video1092702176.mp4, IMG_2031.MOV…)
+  function tituloLimpio(t) {
+    const s = String(t || "")
+      .replace(/\.(mp4|mov|m4v|mkv|webm|avi|3gp|pdf)$/i, "")
+      .replace(/_+/g, " ").replace(/\s{2,}/g, " ").trim();
+    const automatico = /^(video|vid|img|mov|pxl|vlc|screen ?recording|grabaci[oó]n|whatsapp video)?[\s._-]*[\d\s._-]+$/i;
+    return automatico.test(s) ? "" : s;
+  }
+  function ponerTitulos(lista, base) {
+    const n = {};
+    lista.forEach(c => {
+      n[c.mod] = (n[c.mod] || 0) + 1;
+      c.titulo = tituloLimpio(c.titulo) || (base + " " + n[c.mod]);
+    });
+  }
 
   function miniatura(c) {
     const t = document.createElement("div");
@@ -563,7 +581,7 @@
   }
   $("pdfclose").onclick = cerrarPDF;
   $("pdfmodal").addEventListener("click", e => { if (e.target === $("pdfmodal")) cerrarPDF(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarPDF(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { cerrarPDF(); document.body.classList.remove("vfull"); } });
 
   // ---------- Clases vistas / continuar ----------
   function marcarVisto(c) {
@@ -614,13 +632,29 @@
       fr.title = c.titulo;
       p.innerHTML = "";
       p.appendChild(fr);
+      const full = document.createElement("button");
+      full.type = "button";
+      full.className = "vfull-btn";
+      full.setAttribute("aria-label", "Pantalla completa");
+      full.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+      full.onclick = pantallaCompleta;
+      p.appendChild(full);
+      const acc = document.createElement("div");
+      acc.className = "vacc";
+      const bf = document.createElement("button");
+      bf.type = "button";
+      bf.className = "btn";
+      bf.textContent = "⛶ Pantalla completa";
+      bf.onclick = pantallaCompleta;
       const enlace = document.createElement("a");
+      enlace.className = "btn";
       enlace.target = "_blank";
       enlace.rel = "noopener";
       enlace.href = "https://drive.google.com/file/d/" + encodeURIComponent(c.id) + "/view";
-      enlace.textContent = "Ábrelo en Drive";
-      $("wsub").textContent = etiqueta + " · ¿No carga en tu teléfono? ";
-      $("wsub").appendChild(enlace);
+      enlace.textContent = "¿No carga? Ábrelo en Drive";
+      acc.appendChild(bf);
+      acc.appendChild(enlace);
+      p.appendChild(acc);
     }
     $("side").querySelector("h3").textContent = modulos.length > 1 ? "Más de: " + modulos[c.mod] : "Más clases";
     const list = $("list");
@@ -641,7 +675,39 @@
     window.scrollTo(0, 0);
   }
 
+  // ---------- Pantalla completa del video (también en la app de Android y en iPhone) ----------
+  function enPantallaCompleta() {
+    return document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains("vfull");
+  }
+  async function pantallaCompleta() {
+    const p = $("player");
+    if (enPantallaCompleta()) { salirPantallaCompleta(); return; }
+    const pedir = p.requestFullscreen || p.webkitRequestFullscreen;
+    if (pedir) {
+      try {
+        await pedir.call(p);
+        try { await screen.orientation.lock("landscape"); } catch (e) {}
+        return;
+      } catch (e) {}
+    }
+    // iPhone no deja poner un bloque en pantalla completa: lo simulamos ocupando toda la pantalla
+    document.body.classList.add("vfull");
+  }
+  function salirPantallaCompleta() {
+    document.body.classList.remove("vfull");
+    const salir = document.exitFullscreen || document.webkitExitFullscreen;
+    if ((document.fullscreenElement || document.webkitFullscreenElement) && salir) {
+      const r = salir.call(document);
+      if (r && r.catch) r.catch(() => {});
+    }
+    try { screen.orientation.unlock(); } catch (e) {}
+  }
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) { try { screen.orientation.unlock(); } catch (e) {} }
+  }));
+
   function inicio() {
+    salirPantallaCompleta();
     dibujar();
     $("player").innerHTML = "";
     $("watch").classList.remove("show");

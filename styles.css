@@ -1030,3 +1030,89 @@
 
 /* Etiqueta de alumno con contraseña temporal pendiente */
 .tagpend { background:transparent; color:var(--muted); border:1px solid var(--line); }
+
+/* ===== Reproductor: botón de pantalla completa y vista en el celular ===== */
+#player { position:relative; }
+.vfull-btn { position:absolute; top:10px; right:10px; z-index:3; width:44px; height:44px; border-radius:12px; border:1px solid rgba(255,255,255,.25); background:rgba(0,0,0,.55); color:#fff; display:grid; place-items:center; cursor:pointer; backdrop-filter:blur(4px); }
+.vfull-btn:hover { border-color:var(--accent); }
+.vacc { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+.vacc .btn { text-decoration:none; display:inline-flex; align-items:center; min-height:44px; }
+#player:fullscreen, #player:-webkit-full-screen { background:#000; display:flex; align-items:center; justify-content:center; }
+#player:fullscreen .frame, #player:-webkit-full-screen .frame { width:100%; height:100%; aspect-ratio:auto; border-radius:0; }
+#player:fullscreen .vacc, #player:-webkit-full-screen .vacc { display:none; }
+body.vfull { overflow:hidden; }
+body.vfull #player { position:fixed; inset:0; z-index:1000; background:#000; display:flex; align-items:center; justify-content:center; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+body.vfull #player .frame { width:100%; height:auto; max-height:100%; border-radius:0; }
+body.vfull #player .vacc { display:none; }
+body.vfull .vfull-btn { top:max(12px, env(safe-area-inset-top)); }
+@media (max-width:600px) {
+  #watch #player { width:100vw; max-width:none; margin-left:calc(50% - 50vw); }
+  #watch #player .frame, #watch #player .msg { border-radius:0; border-left:0; border-right:0; }
+  #watch #player .vacc { padding:0 12px; }
+  #watch #player .vacc { flex-wrap:nowrap; }
+  #watch #player .vacc .btn { flex:1 1 0; justify-content:center; text-align:center; font-size:.88rem; padding:8px 10px; }
+  #wtitle { font-size:1.2rem; }
+}
+
+/* ==========================================================
+   ITMA v37 — LOGIN WEB "PANTALLA DIVIDIDA CON GRÁFICA"
+   Solo afecta a .login.l2 (la web). La app móvil conserva su login.
+   ========================================================== */
+@keyframes l2vela { from { transform:scaleY(0); } to { transform:scaleY(1); } }
+@keyframes l2cinta { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+@keyframes l2parpadeo { 0%,100% { opacity:1; } 50% { opacity:.25; } }
+@keyframes l2entrar { from { opacity:0; transform:translateX(30px); } to { opacity:1; transform:none; } }
+.login.l2 { padding:0 !important; background:#02050c !important; overflow-y:auto !important; font-family:Inter,system-ui,sans-serif; }
+.login.l2.show { display:flex !important; flex-wrap:wrap; align-items:stretch !important; }
+.login.l2::before, .login.l2::after { display:none !important; content:none !important; }
+.l2-izq { position:relative; overflow:hidden; flex:999 1 560px; min-width:0; min-height:100vh; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; gap:24px; padding:44px clamp(20px,4vw,60px) 0; background:radial-gradient(90% 90% at 20% 10%,#06304a 0%,#02050c 65%); color:#eaf2ff; }
+.l2-marca { position:relative; z-index:1; display:flex; align-items:center; gap:12px; font-family:"Space Grotesk",Syne,sans-serif; font-weight:700; font-size:20px; letter-spacing:1px; }
+.l2-marca img { width:46px; height:46px; border-radius:12px; object-fit:cover; }
+.l2-marca b { color:#00e6a0; }
+.l2-velas { position:absolute; left:0; right:0; bottom:110px; height:300px; display:flex; align-items:flex-end; gap:8px; padding:0 clamp(20px,4vw,60px); opacity:.75; pointer-events:none; }
+.l2-velas i { flex:1; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:var(--b); box-sizing:border-box; }
+.l2-velas i::before, .l2-velas i::after { content:""; display:block; transform-origin:bottom; animation:l2vela .7s cubic-bezier(.2,.8,.2,1) both; animation-delay:var(--d); }
+.l2-velas i::before { width:2px; height:var(--m); }
+.l2-velas i::after { width:100%; max-width:14px; height:var(--c); border-radius:2px; }
+.l2-velas i.s::before, .l2-velas i.s::after { background:#00e6a0; }
+.l2-velas i.b::before, .l2-velas i.b::after { background:#ff5a6e; }
+.l2-texto { position:relative; z-index:1; max-width:520px; display:flex; flex-direction:column; gap:16px; }
+.l2-chip { display:inline-flex; align-self:flex-start; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; background:rgba(0,230,160,.12); color:#00e6a0; font-size:13px; font-weight:600; }
+.l2-chip i { width:8px; height:8px; border-radius:50%; background:#00e6a0; animation:l2parpadeo 1.4s infinite; }
+.l2-texto h1 { margin:0; font-family:"Space Grotesk",Syne,sans-serif; font-size:clamp(34px,4.4vw,54px); line-height:1.05; color:#eaf2ff; }
+.l2-texto h1 span { color:#00e6a0; }
+.l2-cinta { position:relative; z-index:1; overflow:hidden; margin:0 calc(-1 * clamp(20px,4vw,60px)); border-top:1px solid #0f2245; background:rgba(2,5,12,.7); }
+.l2-pista { display:flex; width:max-content; animation:l2cinta 26s linear infinite; }
+.l2-pista span { padding:14px 28px; white-space:nowrap; font-size:14px; color:#9fb3d6; border-right:1px solid #0f2245; }
+.l2-der { flex:1 1 380px; min-height:100vh; box-sizing:border-box; display:grid; place-items:center; padding:40px clamp(20px,3vw,48px); background:#050b18; border-left:1px solid #0f2245; }
+.login.l2 .login-box { display:flex !important; flex-direction:column !important; align-items:stretch !important; grid-template-columns:none !important; grid-template-areas:none !important; gap:0 !important; width:100% !important; max-width:380px !important; min-height:0 !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:none !important; box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; overflow:visible !important; animation:l2entrar .7s ease both !important; }
+.login.l2 .login-box.shake { animation:sacudir .45s !important; }
+.login.l2 .lhead { display:block !important; min-height:0 !important; padding:0 !important; margin:0 !important; border:0 !important; border-radius:0 !important; background:none !important; text-align:left !important; overflow:visible !important; }
+.login.l2 .lhead::before, .login.l2 .lhead::after, .login.l2 .lform::before { display:none !important; content:none !important; }
+.login.l2 .lhead h2 { margin:0 !important; max-width:none !important; font-family:"Space Grotesk",Syne,sans-serif !important; font-size:30px !important; line-height:1.15 !important; letter-spacing:0 !important; color:#eaf2ff !important; }
+.login.l2 .lhead h2, .login.l2 .lhead p { text-align:left !important; }
+.login.l2 .lhead p { max-width:none !important; margin:8px 0 0 !important; color:#8ea6cc !important; font-size:15px !important; line-height:1.5 !important; }
+.login.l2 .lform, .login.l2 .cambio-clave { width:100% !important; max-width:none !important; align-self:stretch !important; justify-self:stretch !important; display:grid; grid-template-columns:1fr !important; gap:18px !important; margin:24px 0 0 !important; padding:0 !important; }
+.login.l2 .campo { gap:7px !important; color:#cfe0ff !important; font-size:13px !important; font-weight:600 !important; }
+.login.l2 .campo input { min-height:52px !important; height:52px; padding:0 16px !important; border:1px solid #16305c !important; border-radius:12px !important; background:#02050c !important; color:#eaf2ff !important; font-size:15px !important; box-shadow:none !important; }
+.login.l2 .pw input { padding-right:48px !important; }
+.login.l2 .campo input:focus { border-color:#00e6a0 !important; box-shadow:0 0 0 4px rgba(0,230,160,.15) !important; }
+.login.l2 .pw button { color:#8ea6cc !important; }
+.login.l2 #lok, .login.l2 #guardarClaveInicial { width:100% !important; height:54px; min-height:54px !important; margin:4px 0 0 !important; padding:0 20px !important; border:0 !important; border-radius:12px !important; background:#00e6a0 !important; color:#02140e !important; font-weight:700 !important; font-size:16px !important; letter-spacing:0 !important; box-shadow:none !important; display:flex; align-items:center; justify-content:center; transition:transform .2s, box-shadow .2s !important; }
+.login.l2 #lok:hover:not(:disabled), .login.l2 #guardarClaveInicial:hover:not(:disabled) { transform:translateY(-2px) !important; box-shadow:0 14px 30px -10px rgba(0,230,160,.7) !important; }
+.login.l2 #lok .spin { border-color:rgba(2,20,14,.25) !important; border-top-color:#02140e !important; }
+.login.l2 .cambio-ayuda, .login.l2 #cambioMsg { color:#8ea6cc; font-size:13px; margin:0; }
+.login.l2 #lerr { margin:12px 0 0 !important; padding:0 !important; text-align:left !important; color:#ff8a9a !important; font-size:14px !important; min-height:1.3em; }
+.login.l2 .lpie { display:flex !important; flex-wrap:wrap; justify-content:space-between !important; gap:8px !important; margin:6px 0 0 !important; padding:0 !important; border:0 !important; background:none !important; color:#6f86ad !important; font-size:13px !important; text-align:left !important; }
+.login.l2 .linkbtn { color:#00e6a0 !important; font-size:13px !important; }
+@media (max-width:940px) {
+  .l2-izq { min-height:auto; flex-basis:100%; padding-top:26px; gap:18px; }
+  .l2-velas { height:150px; bottom:52px; opacity:.35; }
+  .l2-texto { padding-bottom:150px; }
+  .login.l2 .login-box { max-width:440px !important; }
+  .l2-texto h1 { font-size:clamp(28px,7vw,40px); }
+  .l2-der { min-height:auto; flex-basis:100%; border-left:0; border-top:1px solid #0f2245; padding:30px 20px 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .l2-velas i::before, .l2-velas i::after, .l2-pista, .l2-chip i, .login.l2 .login-box { animation:none !important; }
+}
