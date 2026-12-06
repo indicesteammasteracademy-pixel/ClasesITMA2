@@ -11,6 +11,7 @@
     { titulo: "Psicotrading",                 link: "", locked: true }
   ];
 
+  window.ITMA_API = API; // lo usan las notificaciones de la app móvil
   const $ = id => document.getElementById(id);
   let clases = [];
   let token = "";          // sesión firmada por el servidor; la contraseña nunca se guarda
@@ -122,9 +123,18 @@
     }
     q.disabled = modoAdmin();
     q.style.display = nombre ? "" : "none";
+    // Aviso para la app móvil (menú lateral): quién está conectado
+    try {
+      document.dispatchEvent(new CustomEvent("itma:usuario", { detail: {
+        conectado: !!nombre,
+        nombre: rol === "prof" ? "Profesor" : (alumno ? (alumno.nombre || alumno.email) : ""),
+        email: alumno ? alumno.email : "",
+        foto: alumno ? (alumno.foto || "") : ""
+      } }));
+    } catch (e) {}
   }
 
-  const PANELES = ["panel", "panelAlumnos", "panelActividad", "panelCorreo"];
+  const PANELES = ["panel", "panelAlumnos", "panelActividad", "panelCorreo", "panelSenales"];
 
   // Formulario de entrada: alumno (correo + contraseña) o profesor (solo clave)
   function modoLogin(prof) {
@@ -186,10 +196,77 @@
     $("salir").style.display = "inline-block";
     actualizarQuien();
     PANELES.forEach(id => $(id).classList.toggle("show", modoAdmin()));
-    if (modoAdmin()) cargarAlumnos();
+    if (modoAdmin()) { cargarAlumnos(); cargarCanal(); }
     ajustarAdminBtn();
     dibujar();
   }
+
+  // ---------- Canal de señales de la app móvil: escribir, borrar y mensaje fijado ----------
+  async function cargarCanal() {
+    try {
+      const r = await post({ action: "senales" });
+      if (!r || r.error) return;
+      $("fjtexto").value = (r.fijado && r.fijado.texto) || "";
+      const lista = $("chlista");
+      lista.innerHTML = "";
+      const ultimos = (r.senales || []).slice(-15).reverse();
+      if (!ultimos.length) { lista.textContent = "Todavía no hay mensajes en el canal."; return; }
+      const hora = new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+      ultimos.forEach(m => {
+        const fila = document.createElement("div");
+        fila.className = "al";
+        const t = document.createElement("span");
+        const quien = m.tipo === "admin" ? (m.autor || "Admin") : "ITMA_Bot";
+        const que = m.simbolo ? "⚡ " + m.simbolo + (m.accion ? " · " + m.accion : "") + (m.entrada ? " · " + m.entrada : "") : (m.texto || "");
+        t.textContent = hora.format(m.hora) + "  ·  " + quien + ": " + (que.length > 90 ? que.slice(0, 90) + "…" : que);
+        fila.appendChild(t);
+        const b = document.createElement("button");
+        b.className = "btn lockbtn delbtn";
+        b.textContent = "Borrar";
+        b.onclick = async () => {
+          if (!confirm("¿Borrar este mensaje del canal para todos los alumnos?")) return;
+          b.disabled = true;
+          const x = await post({ action: "senalBorrar", id: m.id });
+          if (x.error) { $("chmsg").textContent = x.error; b.disabled = false; return; }
+          fila.remove();
+        };
+        fila.appendChild(b);
+        lista.appendChild(fila);
+      });
+    } catch (e) {}
+  }
+  $("chenviar").onclick = async () => {
+    const texto = $("chtexto").value.trim();
+    if (!texto) { $("chmsg").textContent = "Escribe el mensaje."; return; }
+    $("chenviar").disabled = true;
+    $("chmsg").textContent = "Enviando…";
+    try {
+      const r = await post({ action: "chatEnviar", texto });
+      if (r.error) { $("chmsg").textContent = r.error; return; }
+      $("chtexto").value = "";
+      const p = r.push;
+      $("chmsg").textContent = !p ? "Enviado al canal." : p.error ? "Enviado al canal, pero sin notificación: " + p.error
+        : "Enviado al canal y notificado a " + p.enviados + " de " + p.total + " celulares.";
+      cargarCanal();
+    } catch (e) {
+      $("chmsg").textContent = "No se pudo enviar. Revisa tu conexión.";
+    } finally {
+      $("chenviar").disabled = false;
+    }
+  };
+  $("fjguardar").onclick = async () => {
+    const texto = $("fjtexto").value.trim();
+    $("fjguardar").disabled = true;
+    $("fjmsg").textContent = "Guardando…";
+    try {
+      const r = await post({ action: "fijadoSet", texto });
+      $("fjmsg").textContent = r.error ? r.error : (texto ? "Listo: los alumnos lo verán fijado en el chat de señales." : "Listo: se quitó el mensaje fijado.");
+    } catch (e) {
+      $("fjmsg").textContent = "No se pudo guardar. Revisa tu conexión.";
+    } finally {
+      $("fjguardar").disabled = false;
+    }
+  };
 
   async function cargar() {
     if (!hayAPI()) {
@@ -575,7 +652,7 @@
 
   // ---------- Alumno administrador: cambia entre vista de alumno y panel ----------
   $("admin").onclick = () => {
-    if (!adminRol || rol !== "alumno") return;
+    if (window.ITMA_MOBILE_APP || !adminRol || rol !== "alumno") return;
     vistaAdmin = !vistaAdmin;
     inicio();
     cargar();
@@ -897,6 +974,12 @@
   // La clave se verifica en Apps Script; el #admin no concede ningún permiso.
   function ajustarAdminBtn() {
     const b = $("admin");
+    // En la app móvil no existe el acceso de profesor ni el panel de admin
+    if (window.ITMA_MOBILE_APP) {
+      b.style.display = "none";
+      if ($("lprof")) $("lprof").style.display = "none";
+      return;
+    }
     const esAdmin = adminRol && rol === "alumno";
     const accesoDirecto = window.location.hash.toLowerCase() === "#admin";
     b.style.display = esAdmin ? "inline-block" : "none";

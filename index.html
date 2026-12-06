@@ -78,6 +78,29 @@
     </div>
   </div>
 
+  <div class="panel" id="panelSenales">
+    <h2>Canal de señales</h2>
+    <p class="hint">Lo que escribas aquí aparece en el chat de señales de la app y les llega como notificación a todos los alumnos. El mensaje fijado se muestra arriba del chat; déjalo vacío y guarda para quitarlo.</p>
+    <div class="mailbox">
+      <label>Escribir en el canal
+        <textarea id="chtexto" rows="3" maxlength="1000" placeholder="Ej.: Hoy hay noticias a las 8:30, atentos…"></textarea>
+      </label>
+      <div class="row">
+        <button class="btn main" id="chenviar" type="button">Enviar al canal</button>
+      </div>
+      <p id="chmsg"></p>
+      <label>Mensaje fijado
+        <textarea id="fjtexto" rows="2" maxlength="300" placeholder="📘 PASO A PASO PARA TOMAR LAS SEÑALES…"></textarea>
+      </label>
+      <div class="row">
+        <button class="btn" id="fjguardar" type="button">Guardar mensaje fijado</button>
+      </div>
+      <p id="fjmsg"></p>
+      <p class="hint">Últimos mensajes del canal</p>
+      <div id="chlista" class="alista"></div>
+    </div>
+  </div>
+
   <div class="panel" id="panelActividad">
     <h2>Actividad de los alumnos</h2>
     <p class="hint">Quién entró, cuándo fue su última visita y cuántas clases ha visto. Los que llevan más de 7 días sin entrar salen marcados.</p>
@@ -199,6 +222,6 @@
   </div>
 </div>
 
-<script src="app.js?v=22"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>

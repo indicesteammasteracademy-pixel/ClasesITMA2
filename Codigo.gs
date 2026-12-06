@@ -10,6 +10,10 @@
 //  2. Implementar → Administrar implementaciones → ✏️ Editar →
 //     Versión: "Nueva versión" → Implementar. Así la URL /exec no cambia.
 //
+//  NOTIFICACIONES PUSH (opcional): para que el bot de señales pueda pedir la
+//  lista de celulares, agrega también la propiedad:
+//       BOT_SECRET = una clave larga (mínimo 24 caracteres) que solo tenga el bot
+//
 //  Las contraseñas de los alumnos se guardan cifradas (hash con sal).
 //  Las que estaban en texto plano se convierten solas la próxima vez
 //  que cada alumno entra. Nadie, ni el profesor, puede volver a verlas.
@@ -30,6 +34,8 @@ const MODULOS_PT = [
 
 const AREAS = ['Trading', 'Portugués'];
 const SITE_URL = 'https://indicesteammasteracademy-pixel.github.io/ClasesITMA2/';
+// App móvil (PWA): las notificaciones abren aquí el chat de señales
+const APP_MOVIL_URL = 'https://indicesteammasteracademy-pixel.github.io/ITMAMOVIL/';
 // Si es true, te llega un correo cada vez que un alumno hace una pregunta
 const AVISAR_PREGUNTAS = true;
 // Cuánto dura una sesión antes de pedir entrar de nuevo
@@ -54,6 +60,10 @@ function verificarConfig() {
   Logger.log(!k ? 'ERROR Falta la propiedad ADMIN_PASSWORD'
     : k.length < 12 ? 'ERROR ADMIN_PASSWORD es muy corta (mínimo 12)'
     : 'OK    ADMIN_PASSWORD configurada');
+  const b = P().getProperty('BOT_SECRET');
+  Logger.log(!b ? 'AVISO Falta BOT_SECRET (el bot no podrá pedir la lista de celulares)'
+    : b.length < 24 ? 'ERROR BOT_SECRET es muy corta (mínimo 24)'
+    : 'OK    BOT_SECRET configurada · ' + tokensActivos().length + ' celulares registrados');
 }
 
 function json(o) {
@@ -325,6 +335,244 @@ function datosSesion(s, vistaAdmin) {
     out.vistos = obtenerVistos(s.email);
   }
   return out;
+}
+
+// ---------- Notificaciones push (celulares de los alumnos) ----------
+// p:correo -> [{t: token de Firebase, pl: 'android'|'ios'|'web', f: fecha}]  (máx. 5 por alumno)
+function leerTokens(email) {
+  try { return JSON.parse(P().getProperty('p:' + email) || '[]'); } catch (e) { return []; }
+}
+
+function guardarTokens(email, lista) {
+  if (lista.length) P().setProperty('p:' + email, JSON.stringify(lista));
+  else P().deleteProperty('p:' + email);
+}
+
+// Celulares de todos los alumnos que siguen registrados
+function tokensActivos() {
+  const all = P().getProperties();
+  const vistos = {};
+  const out = [];
+  Object.keys(all).filter(k => k.indexOf('p:') === 0).forEach(k => {
+    if (all['a:' + k.slice(2)] === undefined) return; // alumno borrado
+    let lista = [];
+    try { lista = JSON.parse(all[k] || '[]'); } catch (e) {}
+    lista.forEach(x => { if (x.t && !vistos[x.t]) { vistos[x.t] = 1; out.push(x.t); } });
+  });
+  return out;
+}
+
+// Quita estos tokens de todos los alumnos (celulares desinstalados o tokens vencidos)
+function quitarTokens(tokens, exceptoEmail) {
+  if (!tokens.length) return 0;
+  const set = {};
+  tokens.forEach(t => { set[t] = 1; });
+  const all = P().getProperties();
+  let n = 0;
+  Object.keys(all).filter(k => k.indexOf('p:') === 0).forEach(k => {
+    const email = k.slice(2);
+    if (email === exceptoEmail) return;
+    let lista = [];
+    try { lista = JSON.parse(all[k] || '[]'); } catch (e) {}
+    const nueva = lista.filter(x => !set[x.t]);
+    if (nueva.length !== lista.length) { n += lista.length - nueva.length; guardarTokens(email, nueva); }
+  });
+  return n;
+}
+
+// El bot se identifica con BOT_SECRET. Máximo 20 intentos fallidos cada 10 minutos.
+function validarBot(secreto) {
+  const k = P().getProperty('BOT_SECRET');
+  if (!k || k.length < 24) return 'Falta configurar BOT_SECRET (mínimo 24 caracteres) en las propiedades del script.';
+  const cache = CacheService.getScriptCache();
+  const fallos = Number(cache.get('f:bot') || 0);
+  if (fallos >= 20) return 'Demasiados intentos. Espera 10 minutos.';
+  if (!iguales(String(secreto || ''), k)) {
+    cache.put('f:bot', String(fallos + 1), 600);
+    return 'BOT_SECRET incorrecto';
+  }
+  return '';
+}
+
+// ---------- Canal de señales (chat de la app) ----------
+// Archivo itma_senales.json en tu Drive: {ultimo: n, senales: [...]} con las últimas 100.
+// senalFijado -> {texto, fecha}: el mensaje fijado arriba del chat (lo edita el profesor).
+const ARCHIVO_SENALES = 'itma_senales.json';
+const MAX_SENALES = 100;
+
+function archivoSenales(crear) {
+  const props = P();
+  const id = props.getProperty('senalesId');
+  if (id) {
+    try {
+      const f = DriveApp.getFileById(id);
+      if (!f.isTrashed()) return f;
+    } catch (e) {}
+  }
+  if (!crear) return null;
+  const f = DriveApp.createFile(ARCHIVO_SENALES, '{"ultimo":0,"senales":[]}', 'application/json');
+  props.setProperty('senalesId', f.getId());
+  return f;
+}
+
+function leerSenales() {
+  const f = archivoSenales(false);
+  if (!f) return { ultimo: 0, senales: [] };
+  try {
+    const d = JSON.parse(f.getBlob().getDataAsString() || '{}');
+    return { ultimo: Number(d.ultimo) || 0, senales: Array.isArray(d.senales) ? d.senales : [] };
+  } catch (e) { return { ultimo: 0, senales: [] }; }
+}
+
+function leerFijado() {
+  try { return JSON.parse(P().getProperty('senalFijado') || 'null'); } catch (e) { return null; }
+}
+
+// Texto corto y limpio (los valores del bot pueden llegar como número o texto)
+function corto(v, max) {
+  if (v === undefined || v === null) return '';
+  return String(v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+}
+
+// Arma una señal válida con lo que manda el bot
+function normalizarSenal(x) {
+  x = x || {};
+  let hora = Date.now();
+  if (x.hora !== undefined && x.hora !== '') {
+    const t = typeof x.hora === 'number' ? x.hora : Date.parse(String(x.hora).replace(' UTC', 'Z').replace(' ', 'T'));
+    if (!isNaN(t)) hora = t;
+  }
+  const s = {
+    simbolo: corto(x.simbolo, 40),
+    accion: corto(x.accion, 20).toUpperCase(),
+    entrada: corto(x.entrada, 30),
+    sl: corto(x.sl, 30),
+    tp: corto(x.tp, 60),
+    fuerza: corto(x.fuerza, 20),
+    mercado: corto(x.mercado, 20),
+    texto: String(x.texto === undefined || x.texto === null ? '' : x.texto).replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, 1000), // conserva los saltos de línea
+    hora: hora
+  };
+  if (!s.simbolo && !s.texto) return null;
+  return s;
+}
+
+// ---------- Envío de notificaciones push desde el Apps Script (Firebase Cloud Messaging) ----------
+// Necesita la cuenta de servicio de Firebase en la propiedad FCM_CUENTA_SERVICIO
+// (se guarda con la función guardarCuentaServicio, al final de este archivo).
+function cuentaServicio() {
+  try {
+    const c = JSON.parse(P().getProperty('FCM_CUENTA_SERVICIO') || 'null');
+    return c && c.private_key && c.client_email && c.project_id ? c : null;
+  } catch (e) { return null; }
+}
+
+function b64url(x) {
+  return Utilities.base64EncodeWebSafe(x).replace(/=+$/, '');
+}
+
+// Token de acceso de Google para FCM (dura 1 hora; se guarda 50 minutos)
+function tokenFCM(sa) {
+  const cache = CacheService.getScriptCache();
+  const guardado = cache.get('fcm:token');
+  if (guardado) return guardado;
+  const ahora = Math.floor(Date.now() / 1000);
+  const cab = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const cuerpo = b64url(JSON.stringify({
+    iss: sa.client_email,
+    scope: 'https://www.googleapis.com/auth/firebase.messaging',
+    aud: 'https://oauth2.googleapis.com/token',
+    iat: ahora,
+    exp: ahora + 3600
+  }));
+  const firma = b64url(Utilities.computeRsaSha256Signature(cab + '.' + cuerpo, sa.private_key));
+  const r = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', {
+    method: 'post',
+    payload: { grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: cab + '.' + cuerpo + '.' + firma },
+    muteHttpExceptions: true
+  });
+  let j = {};
+  try { j = JSON.parse(r.getContentText()); } catch (e) {}
+  if (!j.access_token) throw new Error('Firebase rechazó la cuenta de servicio: ' + r.getContentText().slice(0, 200));
+  cache.put('fcm:token', j.access_token, 3000);
+  return j.access_token;
+}
+
+function mensajePush(token, titulo, cuerpo) {
+  return {
+    token: token,
+    notification: { title: titulo, body: cuerpo },
+    android: { priority: 'HIGH', ttl: '900s' },
+    webpush: {
+      headers: { Urgency: 'high', TTL: '900' },
+      notification: { icon: APP_MOVIL_URL + 'bot-avatar.jpg' },
+      fcm_options: { link: APP_MOVIL_URL + '#senales' }
+    }
+  };
+}
+
+// Envía la notificación a todos los celulares registrados. Nunca lanza error: devuelve el resultado.
+function enviarPush(titulo, cuerpo) {
+  const sa = cuentaServicio();
+  if (!sa) return { enviados: 0, total: 0, error: 'Falta la cuenta de servicio de Firebase (ejecuta guardarCuentaServicio).' };
+  const tokens = tokensActivos();
+  if (!tokens.length) return { enviados: 0, total: 0 };
+  try {
+    const acceso = tokenFCM(sa);
+    const url = 'https://fcm.googleapis.com/v1/projects/' + sa.project_id + '/messages:send';
+    let enviados = 0;
+    const malos = [];
+    for (let i = 0; i < tokens.length; i += 50) {
+      const lote = tokens.slice(i, i + 50);
+      const respuestas = UrlFetchApp.fetchAll(lote.map(t => ({
+        url: url,
+        method: 'post',
+        contentType: 'application/json',
+        headers: { Authorization: 'Bearer ' + acceso },
+        payload: JSON.stringify({ message: mensajePush(t, titulo, cuerpo) }),
+        muteHttpExceptions: true
+      })));
+      respuestas.forEach((r, k) => {
+        const c = r.getResponseCode();
+        if (c === 200) enviados++;
+        else if (c === 404 || /UNREGISTERED/.test(r.getContentText())) malos.push(lote[k]); // app desinstalada o token vencido
+        else if (c === 401) CacheService.getScriptCache().remove('fcm:token');
+      });
+    }
+    if (malos.length) quitarTokens(malos);
+    return { enviados: enviados, total: tokens.length, borrados: malos.length };
+  } catch (e) {
+    return { enviados: 0, total: tokens.length, error: String(e.message || e).slice(0, 200) };
+  }
+}
+
+// Título y texto de la notificación de una señal o mensaje del chat
+function textoPush(s) {
+  if (s.simbolo) {
+    const partes = [];
+    if (s.entrada) partes.push('Entrada ' + s.entrada);
+    if (s.sl) partes.push('SL ' + s.sl);
+    if (s.fuerza) partes.push('Fuerza ' + s.fuerza);
+    return { titulo: '⚡ ' + s.simbolo + (s.accion ? ' · ' + s.accion : ''), cuerpo: partes.join(' · ') || (s.texto || '').slice(0, 180) };
+  }
+  return { titulo: (s.tipo === 'admin' ? '💬 ' + (s.autor || 'ITMA') : '🤖 ITMA_Bot'), cuerpo: (s.texto || '').slice(0, 180) };
+}
+
+// Guarda un mensaje nuevo en el canal (bot o administrador) y devuelve su id
+function guardarEnCanal(senal) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(8000);
+  try {
+    const datos = leerSenales();
+    senal.id = datos.ultimo + 1;
+    datos.ultimo = senal.id;
+    datos.senales.push(senal);
+    datos.senales = datos.senales.slice(-MAX_SENALES);
+    archivoSenales(true).setContent(JSON.stringify(datos));
+    return senal.id;
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // ---------- Clases vistas por cada alumno ----------
@@ -611,6 +859,34 @@ function atender(d) {
     return Object.assign({ token: crearToken('prof', '') }, datosSesion(s, true));
   }
 
+  // ===== Bot de señales: publica una señal en el chat de la app =====
+  if (d.action === 'senalPublicar') {
+    const err = validarBot(d.botSecret);
+    if (err) return { error: err };
+    const senal = normalizarSenal(d.senal);
+    if (!senal) return { error: 'La señal necesita al menos "simbolo" o "texto".' };
+    senal.tipo = 'bot';
+    const id = guardarEnCanal(senal);
+    // Con "notificar": true el Apps Script envía también la notificación push (el bot no necesita Firebase)
+    if (d.notificar) {
+      const t = textoPush(senal);
+      return { ok: true, id: id, push: enviarPush(t.titulo, t.cuerpo) };
+    }
+    return { ok: true, id: id };
+  }
+
+  // ===== Bot de señales: pide la lista de celulares o avisa cuáles ya no sirven =====
+  if (d.action === 'pushTokens' || d.action === 'pushInvalidos') {
+    const err = validarBot(d.botSecret);
+    if (err) return { error: err };
+    if (d.action === 'pushTokens') return { tokens: tokensActivos() };
+    const malos = (Array.isArray(d.tokens) ? d.tokens : []).map(String).slice(0, 1000);
+    const lock = LockService.getScriptLock();
+    lock.waitLock(8000);
+    try { return { ok: true, borrados: quitarTokens(malos) }; }
+    finally { lock.releaseLock(); }
+  }
+
   // ===== Con sesión =====
   const s = sesion(d);
   if (s.error) return s;
@@ -620,6 +896,41 @@ function atender(d) {
   if (d.action === 'datos') {
     if (esAlumno) registrarVisita(s.email);
     return datosSesion(s, !!d.vistaAdmin);
+  }
+
+  // Alumno: registra (o quita) este celular para recibir notificaciones de señales
+  if (d.action === 'pushRegistrar' || d.action === 'pushBorrar') {
+    if (!esAlumno) return { ok: true };
+    const t = String(d.pushToken || '');
+    if (t.length < 20 || t.length > 4096) return { error: 'Token de notificaciones no válido' };
+    const lock = LockService.getScriptLock();
+    lock.waitLock(8000);
+    try {
+      let lista = leerTokens(s.email).filter(x => x.t !== t);
+      if (d.action === 'pushRegistrar') {
+        quitarTokens([t], s.email); // si el celular era de otra cuenta, deja de recibir para esa
+        const pl = ['android', 'ios', 'web'].indexOf(d.plataforma) !== -1 ? d.plataforma : 'web';
+        lista.push({ t: t, pl: pl, f: Date.now() });
+        lista = lista.slice(-5);
+      }
+      guardarTokens(s.email, lista);
+    } finally {
+      lock.releaseLock();
+    }
+    return { ok: true };
+  }
+
+  // Chat de señales: historial (completo o desde la última que ya tiene el celular)
+  if (d.action === 'senales') {
+    const datos = leerSenales();
+    const desde = Number(d.desde) || 0;
+    return {
+      senales: datos.senales.filter(x => x.id > desde),
+      ultimo: datos.ultimo,
+      ids: datos.senales.map(x => x.id), // para quitar del celular los mensajes que se borraron
+      fijado: leerFijado(),
+      puedeEscribir: s.admin
+    };
   }
 
   // Alumno: marca una clase como vista
@@ -858,6 +1169,43 @@ function atender(d) {
     return { pendientes: out };
   }
 
+  // Un administrador escribe en el chat de señales (y se notifica a todos)
+  if (d.action === 'chatEnviar') {
+    const texto = String(d.texto || '').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, 1000);
+    if (!texto) return { error: 'Escribe el mensaje.' };
+    const autor = s.principal ? 'Profesor ITMA' : (nombreAlumno(s.email) || limpiarCorreo(s.email).split('@')[0]);
+    const msg = { tipo: 'admin', autor: autor.slice(0, 60), texto: texto, hora: Date.now() };
+    const id = guardarEnCanal(msg);
+    const t = textoPush(msg);
+    const push = d.notificar === false ? null : enviarPush(t.titulo, t.cuerpo);
+    return { ok: true, id: id, push: push };
+  }
+
+  // Un administrador borra un mensaje del chat de señales (del bot o de un admin)
+  if (d.action === 'senalBorrar') {
+    const id = Number(d.id);
+    const lock = LockService.getScriptLock();
+    lock.waitLock(8000);
+    try {
+      const datos = leerSenales();
+      const antes = datos.senales.length;
+      datos.senales = datos.senales.filter(x => x.id !== id);
+      if (datos.senales.length === antes) return { error: 'Ese mensaje ya no está en el chat.' };
+      archivoSenales(true).setContent(JSON.stringify(datos));
+      return { ok: true };
+    } finally {
+      lock.releaseLock();
+    }
+  }
+
+  // Mensaje fijado del chat de señales (vacío = quitarlo)
+  if (d.action === 'fijadoSet') {
+    const texto = corto(d.texto, 300);
+    if (texto) P().setProperty('senalFijado', JSON.stringify({ texto: texto, fecha: Date.now() }));
+    else P().deleteProperty('senalFijado');
+    return { ok: true, fijado: leerFijado() };
+  }
+
   // El profesor principal nombra (o quita) a un administrador
   if (d.action === 'adminSet') {
     if (porRol) return { error: 'Solo el profesor principal puede nombrar administradores' };
@@ -881,7 +1229,7 @@ function atender(d) {
     const nombre = (String(d.nombre || '').trim() + ' ' + String(d.apellido || '').trim()).trim().slice(0, 80);
     if (nuevo !== viejo) {
       // Mueve todos los datos del alumno a su correo nuevo
-      ['a:', 'pwchange:', 'r:', 'v:', 'u:', 'foto:'].forEach(pre => {
+      ['a:', 'pwchange:', 'r:', 'v:', 'u:', 'foto:', 'p:'].forEach(pre => {
         const val = props.getProperty(pre + viejo);
         if (val !== null) props.setProperty(pre + nuevo, val);
         props.deleteProperty(pre + viejo);
@@ -912,7 +1260,7 @@ function atender(d) {
     const email = limpiarCorreo(d.email);
     if (porRol && esAdminRol(email)) return { error: 'Solo el profesor principal puede quitar a un administrador' };
     borrarFotoArchivo(props.getProperty('foto:' + email) || '');
-    ['foto:', 'r:', 'a:', 'v:', 'n:', 'u:', 'pwchange:'].forEach(pre => props.deleteProperty(pre + email));
+    ['foto:', 'r:', 'a:', 'v:', 'n:', 'u:', 'pwchange:', 'p:'].forEach(pre => props.deleteProperty(pre + email));
     return { ok: true };
   }
 
@@ -971,4 +1319,52 @@ function atender(d) {
   }
 
   return { error: 'Acción desconocida' };
+}
+
+// =====================================================================
+//  CONFIGURACIÓN (se ejecutan a mano desde el editor: elige la función y ▶ Ejecutar)
+//  El script tiene más de 50 propiedades y el editor las muestra en solo lectura,
+//  por eso las claves se guardan con estas funciones.
+// =====================================================================
+
+// Genera una clave de profesor segura al azar, la guarda y la muestra en el registro para copiarla.
+// Ejecútala solo cuando quieras cambiar la clave de profesor (la anterior deja de servir).
+function generarClaveProfesor() {
+  const clave = generarClaveTemporal(); // 18 caracteres con mayúsculas, minúsculas, números y símbolos
+  P().setProperty('ADMIN_PASSWORD', clave);
+  Logger.log('OK  ADMIN_PASSWORD guardada. Cópiala de la línea siguiente:');
+  Logger.log('CLAVE DE PROFESOR: ' + clave);
+}
+
+// Crea la clave del bot si no existe.
+function configurarClaves() {
+  if (!P().getProperty('BOT_SECRET')) P().setProperty('BOT_SECRET', Utilities.getUuid() + Utilities.getUuid());
+  Logger.log(P().getProperty('ADMIN_PASSWORD') ? 'OK  ADMIN_PASSWORD configurada.' : 'FALTA ADMIN_PASSWORD: ejecuta generarClaveProfesor.');
+  Logger.log('OK  BOT_SECRET configurada. Para verla, ejecuta mostrarBotSecret.');
+}
+
+// Muestra la clave del bot en el registro, para copiarla y pasársela a Stebhan por privado.
+function mostrarBotSecret() {
+  Logger.log('BOT_SECRET: ' + P().getProperty('BOT_SECRET'));
+}
+
+// Guarda la cuenta de servicio de Firebase para que el Apps Script pueda enviar notificaciones.
+// 1) Firebase → ⚙️ Project settings → Service accounts → Generate new private key (descarga un .json).
+// 2) Abre ese archivo con el Bloc de notas, copia TODO y pégalo entre las comillas invertidas de abajo.
+// 3) Guarda, ejecuta guardarCuentaServicio y revisa el registro.
+// 4) BORRA lo que pegaste (deja las comillas vacías) y guarda otra vez. La clave queda guardada aparte.
+function guardarCuentaServicio() {
+  const JSON_CUENTA = ``;
+  if (!JSON_CUENTA.trim()) {
+    Logger.log(cuentaServicio() ? 'OK  Ya hay una cuenta de servicio guardada (' + cuentaServicio().client_email + ').' : 'FALTA: pega el contenido del .json entre las comillas invertidas.');
+    return;
+  }
+  let c;
+  try { c = JSON.parse(JSON_CUENTA); } catch (e) { throw new Error('Eso no es un JSON válido: copia el archivo completo, desde { hasta }.'); }
+  if (c.type !== 'service_account' || !c.private_key || !c.client_email) throw new Error('Ese archivo no es una cuenta de servicio de Firebase.');
+  P().setProperty('FCM_CUENTA_SERVICIO', JSON.stringify({ project_id: c.project_id, client_email: c.client_email, private_key: c.private_key }));
+  CacheService.getScriptCache().remove('fcm:token');
+  tokenFCM(cuentaServicio()); // comprueba con Google que la clave sirve
+  Logger.log('OK  Cuenta de servicio guardada y comprobada: ' + c.client_email + ' (proyecto ' + c.project_id + ').');
+  Logger.log('Ahora BORRA el texto que pegaste en JSON_CUENTA y guarda.');
 }
