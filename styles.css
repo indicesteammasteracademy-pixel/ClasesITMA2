@@ -1116,3 +1116,15 @@ body.vfull .vfull-btn { top:max(12px, env(safe-area-inset-top)); }
 @media (prefers-reduced-motion: reduce) {
   .l2-velas i::before, .l2-velas i::after, .l2-pista, .l2-chip i, .login.l2 .login-box { animation:none !important; }
 }
+
+/* ===== v38 · ¿Olvidaste tu contraseña? ===== */
+.olv-link { justify-self:end; background:none; border:0; padding:4px 0; color:var(--accent); font:inherit; font-size:.88rem; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+.olv-paso { display:grid; gap:16px; }
+#olvMsg { margin:0; font-size:.9rem; color:var(--muted); }
+.olv-volver { justify-self:start; }
+.login.l2 .olv-link { color:#00e6a0 !important; margin-top:-4px; }
+.login.l2 .olv-paso { gap:18px; }
+.login.l2 #olvEnviar, .login.l2 #olvGuardar { width:100% !important; height:54px; min-height:54px !important; border:0 !important; border-radius:12px !important; background:#00e6a0 !important; color:#02140e !important; font-weight:700 !important; font-size:16px !important; box-shadow:none !important; }
+.login.l2 #olvEnviar:disabled, .login.l2 #olvGuardar:disabled { opacity:.6; }
+.login.l2 #olvMsg { color:#9fd8c4 !important; font-size:14px; line-height:1.45; }
+.login.l2 #olvReenviar, .login.l2 .olv-volver { color:#00e6a0 !important; font-size:13px !important; justify-self:start; }

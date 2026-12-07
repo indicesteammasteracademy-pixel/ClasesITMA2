@@ -149,6 +149,9 @@
     $("lprof").textContent = prof ? "Soy alumno" : "Soy profesor";
     $("lform").style.display = "grid";
     $("primerCambio").style.display = "none";
+    $("olvido").style.display = "none";
+    $("olvLink").style.display = prof ? "none" : "";
+    document.querySelector("#login .lhead h2").textContent = "Iniciar sesión";
     $("lerr").textContent = "";
     ajustarAdminBtn();
   }
@@ -360,6 +363,79 @@
   };
   $("confirmarClave").onkeydown = e => { if (e.key === "Enter") $("guardarClaveInicial").click(); };
   $("lemail").onkeydown = e => { if (e.key === "Enter") $("lcode").focus(); };
+
+  // ---------- ¿Olvidaste tu contraseña? (código al correo + contraseña nueva) ----------
+  let olvCorreo = "";
+  function textoLogin(t) { document.querySelector("#login .lhead p").textContent = t; }
+  function pasoOlvido(n) {
+    $("olvPaso1").style.display = n === 1 ? "grid" : "none";
+    $("olvPaso2").style.display = n === 2 ? "grid" : "none";
+  }
+  $("olvLink").onclick = () => {
+    $("lform").style.display = "none";
+    $("primerCambio").style.display = "none";
+    $("olvido").style.display = "grid";
+    $("lerr").textContent = "";
+    $("olvMsg").textContent = "";
+    $("olvEmail").value = $("lemail").value.trim();
+    pasoOlvido(1);
+    document.querySelector("#login .lhead h2").textContent = "Recuperar contraseña";
+    textoLogin("Te enviaremos un código a tu correo para que crees una contraseña nueva.");
+    $("olvEmail").focus();
+  };
+  async function pedirCodigo(email, boton) {
+    const msg = $("olvMsg");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = "Escribe un correo válido."; return; }
+    const texto = boton.textContent;
+    boton.disabled = true;
+    boton.textContent = "Enviando...";
+    msg.textContent = "";
+    try {
+      const r = await post({ action: "recuperarPedir", email });
+      if (r.error) { msg.textContent = r.error; return; }
+      olvCorreo = email;
+      pasoOlvido(2);
+      textoLogin("Escribe el código que te llegó a " + email + " y tu nueva contraseña.");
+      msg.textContent = r.mensaje || "Te enviamos un código.";
+      $("olvCodigo").focus();
+    } catch (e) {
+      msg.textContent = "No se pudo conectar. Revisa tu internet e inténtalo de nuevo.";
+    } finally {
+      boton.disabled = false;
+      boton.textContent = texto;
+    }
+  }
+  $("olvEnviar").onclick = () => pedirCodigo($("olvEmail").value.trim().toLowerCase(), $("olvEnviar"));
+  $("olvEmail").onkeydown = e => { if (e.key === "Enter") $("olvEnviar").click(); };
+  $("olvReenviar").onclick = () => pedirCodigo(olvCorreo, $("olvReenviar"));
+  $("olvGuardar").onclick = async () => {
+    const msg = $("olvMsg");
+    const codigo = $("olvCodigo").value.replace(/\D/g, "");
+    const nueva = $("olvNueva").value;
+    const confirmar = $("olvConfirmar").value;
+    msg.textContent = "";
+    if (codigo.length !== 6) { msg.textContent = "Escribe el código de 6 números que te llegó al correo."; return; }
+    const err = errorClave(nueva);
+    if (err) { msg.textContent = err; return; }
+    if (nueva !== confirmar) { msg.textContent = "Las contraseñas no coinciden."; return; }
+    const boton = $("olvGuardar");
+    boton.disabled = true;
+    boton.textContent = "Guardando...";
+    try {
+      const r = await post({ action: "recuperarCambiar", email: olvCorreo, codigo, nuevaClave: nueva, confirmacion: confirmar });
+      if (r.error) { msg.textContent = r.error; return; }
+      ["olvCodigo", "olvNueva", "olvConfirmar"].forEach(id => { $(id).value = ""; });
+      modoLogin(false);
+      aplicarDatos(r);
+    } catch (e) {
+      msg.textContent = "No se pudo cambiar la contraseña. Revisa tu conexión e inténtalo de nuevo.";
+    } finally {
+      boton.disabled = false;
+      boton.textContent = "Cambiar contraseña y entrar";
+    }
+  };
+  $("olvConfirmar").onkeydown = e => { if (e.key === "Enter") $("olvGuardar").click(); };
+  $("olvVolver").onclick = () => { modoLogin(false); };
   $("salir").onclick = () => { cerrarSesion(""); };
   $("lver").onclick = () => {
     const i = $("lcode");

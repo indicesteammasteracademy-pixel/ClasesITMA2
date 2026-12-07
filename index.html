@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=37">
+<link rel="stylesheet" href="styles.css?v=38">
 </head>
 <body>
 
@@ -176,6 +176,7 @@
         </div>
       </label>
       <button class="btn main" id="lok"><span class="lt">Entrar a mis clases →</span><span class="spin"></span></button>
+      <button type="button" class="linkbtn olv-link" id="olvLink">¿Olvidaste tu contraseña?</button>
     </div>
     <div class="cambio-clave" id="primerCambio" style="display:none">
       <label class="campo"><span>Nueva contraseña</span>
@@ -187,6 +188,30 @@
       <p class="cambio-ayuda">Debe incluir mayúscula, minúscula, número y carácter especial.</p>
       <button class="btn main" id="guardarClaveInicial" type="button">Guardar contraseña</button>
       <p id="cambioMsg" role="status" aria-live="polite"></p>
+    </div>
+    <div class="cambio-clave" id="olvido" style="display:none">
+      <div class="olv-paso" id="olvPaso1">
+        <label class="campo"><span>Correo</span>
+          <input type="text" id="olvEmail" placeholder="tucorreo@gmail.com" autocomplete="email" autocapitalize="none" inputmode="email">
+        </label>
+        <button class="btn main" id="olvEnviar" type="button">Enviarme un código</button>
+      </div>
+      <div class="olv-paso" id="olvPaso2" style="display:none">
+        <label class="campo"><span>Código de 6 números</span>
+          <input type="text" id="olvCodigo" placeholder="123456" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+        </label>
+        <label class="campo"><span>Nueva contraseña</span>
+          <input type="password" id="olvNueva" placeholder="Mínimo 12 caracteres" autocomplete="new-password">
+        </label>
+        <label class="campo"><span>Confirmar contraseña</span>
+          <input type="password" id="olvConfirmar" placeholder="Repite tu contraseña" autocomplete="new-password">
+        </label>
+        <p class="cambio-ayuda">Debe incluir mayúscula, minúscula, número y carácter especial.</p>
+        <button class="btn main" id="olvGuardar" type="button">Cambiar contraseña y entrar</button>
+        <button type="button" class="linkbtn" id="olvReenviar">¿No te llegó? Enviar otro código</button>
+      </div>
+      <p id="olvMsg" role="status" aria-live="polite"></p>
+      <button type="button" class="linkbtn olv-volver" id="olvVolver">← Volver a iniciar sesión</button>
     </div>
     <p id="lerr"></p>
     <div class="lpie">
@@ -233,6 +258,6 @@
   </div>
 </div>
 
-<script src="app.js?v=25"></script>
+<script src="app.js?v=26"></script>
 </body>
 </html>
