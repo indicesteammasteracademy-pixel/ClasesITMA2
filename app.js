@@ -150,6 +150,7 @@
     $("lform").style.display = "grid";
     $("primerCambio").style.display = "none";
     $("olvido").style.display = "none";
+    if (typeof ocultarClaves === "function") ocultarClaves();
     $("olvLink").style.display = prof ? "none" : "";
     document.querySelector("#login .lhead h2").textContent = "Iniciar sesión";
     $("lerr").textContent = "";
@@ -444,6 +445,33 @@
     $("lver").textContent = ver ? "🙈" : "👁";
   };
   $("lprof").onclick = () => { modoLogin(!modoProf); };
+
+  // Botón 👁 para mostrar u ocultar la contraseña en todos los campos de contraseña
+  document.querySelectorAll('input[type="password"]').forEach(inp => {
+    if (inp.id === "lcode" || inp.parentElement.classList.contains("pw")) return;
+    const w = document.createElement("div");
+    w.className = "pw";
+    inp.parentNode.insertBefore(w, inp);
+    w.appendChild(inp);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ojo";
+    b.textContent = "👁";
+    b.setAttribute("aria-label", "Mostrar la contraseña");
+    b.onclick = e => {
+      e.preventDefault();
+      const ver = inp.type === "password";
+      inp.type = ver ? "text" : "password";
+      b.textContent = ver ? "🙈" : "👁";
+      b.setAttribute("aria-label", ver ? "Ocultar la contraseña" : "Mostrar la contraseña");
+    };
+    w.appendChild(b);
+  });
+  // Vuelve a ocultar todas las contraseñas (al cambiar de formulario o cerrar el perfil)
+  function ocultarClaves() {
+    document.querySelectorAll(".pw input").forEach(i => { i.type = "password"; });
+    document.querySelectorAll(".pw button").forEach(b => { b.textContent = "👁"; b.setAttribute("aria-label", "Mostrar la contraseña"); });
+  }
 
   // Quita la extensión y los nombres automáticos (video1092702176.mp4, IMG_2031.MOV…)
   function tituloLimpio(t) {
@@ -1042,6 +1070,7 @@
     $("pf-msg").textContent = "";
     pfFoto = undefined;
     pintarAvatarPerfil();
+    ocultarClaves();
     $("perfil").classList.add("open");
   }
   function cerrarPerfil() { $("perfil").classList.remove("open"); }

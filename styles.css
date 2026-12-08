@@ -1128,3 +1128,9 @@ body.vfull .vfull-btn { top:max(12px, env(safe-area-inset-top)); }
 .login.l2 #olvEnviar:disabled, .login.l2 #olvGuardar:disabled { opacity:.6; }
 .login.l2 #olvMsg { color:#9fd8c4 !important; font-size:14px; line-height:1.45; }
 .login.l2 #olvReenviar, .login.l2 .olv-volver { color:#00e6a0 !important; font-size:13px !important; justify-self:start; }
+
+/* ===== v39 · Ojo para mostrar la contraseña en todos los campos ===== */
+.pw { position:relative; width:100%; }
+.pw > input { width:100%; box-sizing:border-box; padding-right:50px !important; }
+.pw > button { position:absolute; right:6px; top:50%; transform:translateY(-50%); min-width:40px; min-height:40px; display:grid; place-items:center; background:none !important; border:0 !important; box-shadow:none !important; color:var(--muted); cursor:pointer; font-size:1.1rem; padding:0 !important; margin:0 !important; }
+.pbox .pw { margin:0; }
