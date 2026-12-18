@@ -36,6 +36,60 @@
     const t = fDia.format(ms); return t.charAt(0).toUpperCase() + t.slice(1);
   }
   const COLORES = ["#7c3aed", "#0ea5e9", "#10b981", "#f97316", "#e11d48", "#14b8a6", "#8b5cf6", "#eab308"];
+  // ---------- Fotos de perfil (guardadas pequeñitas en el celular) ----------
+  let avatares = leerLS("itma_com_av", {}); // { autor: { v: versión, src: dataURL 96px } }
+  let pidiendoAv = false;
+  function logoITMA() { const i = document.querySelector(".l2-marca img, link[rel~='icon']"); return i ? (i.src || i.href || "") : ""; }
+  function ponerAvatar(av, m) {
+    av.dataset.autor = m.de || "";
+    const src = (avatares[m.de] || {}).src || (m.admin && m.nombre === "Profesor" ? logoITMA() : "");
+    if (src) { av.style.backgroundImage = 'url("' + src + '")'; av.classList.add("con-foto"); av.textContent = ""; }
+  }
+  function achicar(src) {
+    return new Promise(ok => {
+      const im = new Image();
+      im.onload = () => {
+        const L = 96, c = document.createElement("canvas"); c.width = L; c.height = L;
+        const g = c.getContext("2d"), w = im.naturalWidth, h = im.naturalHeight, k = Math.max(L / w, L / h);
+        g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+        g.drawImage(im, (L - w * k) / 2, (L - h * k) / 2, w * k, h * k);
+        try { ok(c.toDataURL("image/jpeg", 0.82)); } catch (e) { ok(""); }
+      };
+      im.onerror = () => ok("");
+      im.src = src;
+    });
+  }
+  async function revisarAvatares(versiones) {
+    if (!versiones || pidiendoAv) return;
+    const faltan = [];
+    Object.keys(versiones).forEach(a => {
+      const v = versiones[a], ya = avatares[a];
+      if (!v) { if (ya) { delete avatares[a]; repintarAvatar(a); } return; }
+      if (!ya || ya.v !== v) faltan.push(a);
+    });
+    if (!faltan.length) { guardarLS("itma_com_av", avatares); return; }
+    pidiendoAv = true;
+    try {
+      for (let i = 0; i < faltan.length; i += 12) {
+        const r = await api({ action: "comAvatares", autores: faltan.slice(i, i + 12) });
+        if (!r || !r.fotos) break;
+        for (const a of Object.keys(r.fotos)) {
+          const src = r.fotos[a] ? await achicar(r.fotos[a]) : "";
+          if (src) avatares[a] = { v: versiones[a], src }; else delete avatares[a];
+          repintarAvatar(a);
+        }
+      }
+      guardarLS("itma_com_av", avatares);
+    } catch (e) {} finally { pidiendoAv = false; }
+  }
+  function repintarAvatar(a) {
+    document.querySelectorAll('#comFeed .com-av[data-autor="' + a + '"]').forEach(av => {
+      const src = (avatares[a] || {}).src;
+      if (src) { av.style.backgroundImage = 'url("' + src + '")'; av.classList.add("con-foto"); av.textContent = ""; }
+      else { av.style.backgroundImage = ""; av.classList.remove("con-foto"); }
+    });
+  }
+
   function colorDe(clave) { let h = 0; for (const ch of String(clave)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return COLORES[h % COLORES.length]; }
 
   async function api(body) {
@@ -110,7 +164,8 @@
     fila.dataset.id = m.id;
     if (!m.mio) {
       const av = el("div", "com-av", (m.nombre || "?").trim().charAt(0).toUpperCase());
-      av.style.background = m.admin ? "#f59e0b" : colorDe(m.de || m.nombre);
+      av.style.backgroundColor = m.admin ? "#f59e0b" : colorDe(m.de || m.nombre);
+      ponerAvatar(av, m);
       fila.appendChild(av);
     }
     const col = el("div", "com-col");
@@ -476,6 +531,7 @@
       esAdmin = !!r.admin; silenciado = !!r.silenciado;
       if (r.noti !== undefined) noti = !!r.noti;
       if (Array.isArray(r.emojis) && r.emojis.length) emojis = r.emojis;
+      if (r.avatares) setTimeout(() => revisarAvatares(r.avatares), 0);
       if (Array.isArray(r.ids)) {
         const vivos = new Set(r.ids);
         const antes = datos.msgs.length;
