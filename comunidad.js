@@ -7,7 +7,7 @@
   "use strict";
 
   const ZONA = "America/Bogota";
-  const RAPIDO = 6000, LENTO = 45000;
+  const RAPIDO = 4000, LENTO = 45000;
   const $ = id => document.getElementById(id);
   const leerLS = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
   const guardarLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -233,22 +233,35 @@
     img.src = fotos.get(id) || ""; v.hidden = false;
     try { const r = await api({ action: "comFoto", id }); if (r.foto && !v.hidden) img.src = r.foto; } catch (e) {}
   }
-  function comprimir(archivo, lado, calidad) {
+  // Reduce la foto por pasos (se ve más nítida que de un solo salto) y la guarda en JPEG
+  function cargarImagen(archivo) {
     return new Promise((ok, mal) => {
       const url = URL.createObjectURL(archivo);
       const im = new Image();
-      im.onload = () => {
-        const k = Math.min(1, lado / Math.max(im.width, im.height));
-        const c = document.createElement("canvas");
-        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-        const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
-        g.drawImage(im, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        ok(c.toDataURL("image/jpeg", calidad));
-      };
+      im.onload = () => ok({ im, url });
       im.onerror = () => { URL.revokeObjectURL(url); mal(new Error("No se pudo leer la foto.")); };
       im.src = url;
     });
+  }
+  function reducir(im, lado, calidad) {
+    let w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+    const k = Math.min(1, lado / Math.max(w, h));
+    const W = Math.max(1, Math.round(w * k)), H = Math.max(1, Math.round(h * k));
+    let fuente = im, fw = w, fh = h;
+    while (fw / 2 > W) {
+      const c = document.createElement("canvas");
+      c.width = Math.round(fw / 2); c.height = Math.round(fh / 2);
+      const g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+      g.drawImage(fuente, 0, 0, c.width, c.height);
+      fuente = c; fw = c.width; fh = c.height;
+    }
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+    g.drawImage(fuente, 0, 0, W, H);
+    return c.toDataURL("image/jpeg", calidad);
   }
   async function elegirFoto() {
     const a = $("comArchivo").files[0];
@@ -256,9 +269,12 @@
     if (!a) return;
     if (!/^image\//.test(a.type)) { error("Elige una imagen."); return; }
     try {
-      let full = await comprimir(a, 1280, 0.72);
-      if (full.length > 1300000) full = await comprimir(a, 1000, 0.6);
-      const mini = await comprimir(a, 360, 0.6);
+      const { im, url } = await cargarImagen(a);
+      // Grande para verla en pantalla completa (capturas de MT5 legibles) y mediana para el chat
+      let full = reducir(im, 2048, 0.88);
+      if (full.length > 4200000) full = reducir(im, 1600, 0.82);
+      const mini = reducir(im, 720, 0.8);
+      URL.revokeObjectURL(url);
       fotoLista = { full, mini };
       $("comPrevImg").src = mini;
       $("comPrev").hidden = false;
@@ -269,23 +285,60 @@
 
   // ---------- Enviar ----------
   function error(t) { $("comErr").textContent = t || ""; if (t) setTimeout(() => { if ($("comErr").textContent === t) $("comErr").textContent = ""; }, 5000); }
+  let temporal = 0;
   async function enviar() {
     const t = $("comTexto"), texto = t.value.trim();
     if (!texto && !fotoLista) return;
-    const btn = $("comEnviar"); btn.disabled = true; error("");
+    error("");
     const cuerpo = { action: "comEnviar", texto };
-    if (fotoLista) { cuerpo.foto = fotoLista.full; cuerpo.fotoMini = fotoLista.mini; }
-    if (respondiendo) cuerpo.resp = respondiendo.id;
+    const foto = fotoLista;
+    if (foto) { cuerpo.foto = foto.full; cuerpo.fotoMini = foto.mini; }
+    const resp = respondiendo;
+    if (resp) cuerpo.resp = resp.id;
+    // 1) Se ve de una vez en el chat, con el reloj de "enviando"
+    const tmpId = "t" + (++temporal);
+    const provisional = {
+      id: tmpId, mio: true, nombre: "Tú", texto, foto: !!foto, hora: Date.now(),
+      resp: resp ? { id: resp.id, nombre: resp.mio ? "Tú" : resp.nombre, texto: (resp.texto || "").slice(0, 90), foto: !!resp.foto } : null
+    };
+    if (foto) fotos.set(tmpId, foto.mini);
+    t.value = ""; t.style.height = ""; quitarFoto();
+    respondiendo = null; $("comResp").hidden = true;
+    const nodo = burbujaMsg(provisional);
+    nodo.classList.add("enviando");
+    const feed = $("comFeed");
+    if (feed.querySelector(".com-vacio")) feed.replaceChildren();
+    feed.appendChild(nodo); alFinal();
+    // 2) Se envía; al confirmar queda como mensaje normal
     try {
       const r = await api(cuerpo);
-      if (r.error) { error(r.error); if (/silenci/.test(r.error)) { silenciado = true; pintarEstado(); } return; }
-      if (fotoLista && r.msg) fotos.set(r.msg.id, fotoLista.mini);
-      t.value = ""; t.style.height = ""; quitarFoto();
-      respondiendo = null; $("comResp").hidden = true;
-      await actualizar();
-      alFinal();
-    } catch (e) { error("No se pudo enviar. Revisa tu conexión."); }
-    finally { btn.disabled = false; }
+      if (r.error) throw new Error(r.error);
+      if (foto) fotos.set(r.msg.id, foto.mini);
+      fotos.delete(tmpId);
+      if (!datos.msgs.some(m => m.id === r.msg.id)) datos.msgs.push(r.msg);
+      datos.ultimo = Math.max(datos.ultimo, r.msg.id);
+      guardarLS("itma_com_cache", datos);
+      if (document.querySelector('#comFeed .com-msg[data-id="' + r.msg.id + '"]')) nodo.remove(); // ya llegó por la actualización
+      else if (nodo.isConnected) nodo.replaceWith(burbujaMsg(r.msg));
+      else if (abierto) { $("comFeed").appendChild(burbujaMsg(r.msg)); alFinal(); }
+      marcarVisto();
+      // 3) La notificación a los demás va aparte: el que escribe no espera por ella
+      api({ action: "comAvisar", id: r.msg.id }).catch(() => {});
+    } catch (e) {
+      const msg = e && e.message && e.message !== "Failed to fetch" ? e.message : "No se pudo enviar. Revisa tu conexión.";
+      if (/silenci/.test(msg)) { silenciado = true; pintarEstado(); }
+      nodo.classList.remove("enviando"); nodo.classList.add("fallo");
+      const h = nodo.querySelector(".com-h");
+      if (h) h.textContent = "No se envió · toca para reintentar";
+      nodo.onclick = () => {
+        nodo.remove();
+        $("comTexto").value = texto;
+        if (foto) { fotoLista = foto; $("comPrevImg").src = foto.mini; $("comPrev").hidden = false; }
+        if (resp) responder(resp);
+        enviar();
+      };
+      error(msg);
+    }
   }
 
   // ---------- Mantener oprimido: reaccionar, responder, borrar, silenciar ----------
@@ -408,6 +461,11 @@
     a.hidden = false;
     clearTimeout(avisar.t); avisar.t = setTimeout(() => { a.hidden = true; }, 6000);
   }
+  // Los mensajes que aún se están enviando quedan siempre de últimos
+  function mantenerPendientesAlFinal() {
+    const feed = $("comFeed");
+    feed.querySelectorAll(".com-msg.enviando, .com-msg.fallo").forEach(n => feed.appendChild(n));
+  }
   async function actualizar() {
     if (!conectado || cargando || !window.ITMA_API || !token()) return;
     cargando = true;
@@ -422,7 +480,7 @@
         const vivos = new Set(r.ids);
         const antes = datos.msgs.length;
         datos.msgs = datos.msgs.filter(m => m.id > desde || vivos.has(m.id));
-        if (antes !== datos.msgs.length && abierto) document.querySelectorAll("#comFeed .com-msg").forEach(n => { if (!vivos.has(Number(n.dataset.id))) n.remove(); });
+        if (antes !== datos.msgs.length && abierto) document.querySelectorAll("#comFeed .com-msg:not(.enviando):not(.fallo)").forEach(n => { if (!vivos.has(Number(n.dataset.id))) n.remove(); });
       }
       if (r.ultimo < desde) { datos = { ultimo: 0, msgs: [], reac: {} }; cargando = false; return actualizar(); }
       const nuevas = (r.msgs || []).filter(m => m.id > desde);
@@ -432,7 +490,7 @@
       datos.reac = r.reac || {};
       guardarLS("itma_com_cache", datos);
       if (abierto) {
-        if (desde === 0) pintarTodo(); else if (nuevas.length) agregar(nuevas);
+        if (desde === 0) pintarTodo(); else if (nuevas.length) { agregar(nuevas); mantenerPendientesAlFinal(); }
         if (cambioReac) repintarReac();
         marcarVisto();
       } else if (desde > 0 && nuevas.length) avisar(nuevas);

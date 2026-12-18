@@ -98,3 +98,8 @@ body.com-abierto .com-burbuja, body.sn-abierto .com-burbuja, body.sn-abierto .co
 :root[data-tema="light"] .com-chip { background: #fff; color: #0d1b34; border-color: #d5deec; }
 @media (prefers-reduced-motion: reduce) { .com-ventana, .com-aviso, .com-menu { animation: none; } }
 .com-ico.apagado { color: #fca5a5; }
+.com-msg.enviando .com-b { opacity: .7; }
+.com-msg.enviando .com-h::after { content: " 🕓"; }
+.com-msg.fallo .com-b { border: 1px solid #f43f5e !important; cursor: pointer; }
+.com-msg.fallo .com-h { color: #fca5a5 !important; }
+.com-foto img { max-width: 280px; max-height: 360px; }

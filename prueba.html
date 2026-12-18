@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<script>try{var t=localStorage.getItem("itma_tema");if(t)document.documentElement.setAttribute("data-tema",t);}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRUEBA · Clases · ITMA Academy</title>
+<meta name="description" content="Plataforma de clases de ITMA Academy para alumnos registrados.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#03060f">
+<link rel="icon" type="image/png" sizes="128x128" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=39">
+<link rel="stylesheet" href="comunidad.css?v=3">
+<link rel="stylesheet" href="prueba.css?v=1">
+<meta name="robots" content="noindex">
+</head>
+<body class="nuevo">
+
+<header>
+  <h1>Clases</h1>
+  <input id="q" type="search" placeholder="Buscar clases…">
+  <div class="acc">
+    <button class="btn peq" id="tema" title="Cambiar tema" aria-label="Cambiar entre tema claro y oscuro">☀️</button>
+    <button type="button" id="quien" class="quienbtn" style="display:none" title="Mis datos"></button>
+    <button class="btn peq" id="salir" style="display:none">Salir</button>
+    <button class="btn peq" id="admin" style="display:none">Acceso profesor</button>
+  </div>
+</header>
+
+<main>
+  <div class="panel" id="panel">
+    <h2>Subir una clase o un PDF</h2>
+    <p class="hint">Solo tú ves este panel. El archivo (video o PDF) se guarda en la carpeta que elijas y aparece para todos.</p>
+    <div class="row">
+      <input type="text" id="ptitulo" placeholder="Título (de la clase o del PDF)">
+      <select id="pmod" aria-label="Módulo"></select>
+      <input type="file" id="parchivo" accept="video/*,application/pdf" style="color:var(--muted);max-width:100%">
+      <label><input type="checkbox" id="pbloq" checked> Subir bloqueada</label>
+      <label><input type="checkbox" id="pavisar" checked> Avisar por correo si sale desbloqueada</label>
+      <button class="btn main" id="pok">Subir archivo</button>
+    </div>
+    <div class="bar" id="bar"><div id="fill"></div></div>
+    <p id="pmsg"></p>
+  </div>
+
+  <div class="panel" id="panelAlumnos">
+    <h2>Alumnos registrados</h2>
+    <p class="hint">Solo ellos pueden entrar. Al agregarlo, le llega por correo una contraseña temporal que debe cambiar en su primer ingreso. Las contraseñas no se pueden ver: si un alumno la olvida, usa «Restablecer clave».</p>
+    <div class="row">
+      <input type="text" id="anombre" placeholder="Nombre" autocomplete="off">
+      <input type="text" id="aapellido" placeholder="Apellido" autocomplete="off">
+      <input type="text" id="aemail" placeholder="correo del alumno" autocapitalize="none">
+      <button class="btn main" id="aok">Agregar alumno</button>
+    </div>
+    <p id="amsg"></p>
+    <div id="alista"></div>
+  </div>
+
+  <div class="panel" id="panelCorreo">
+    <h2>Enviar correo</h2>
+    <p class="hint">Escríbele a un alumno, por ejemplo para avisarle que ya quedó registrado. Sale desde el correo de la academia y lo ves en la carpeta Enviados de Gmail.</p>
+    <div class="mailbox">
+      <label>Para
+        <input type="text" id="cpara" list="clista" placeholder="correo@ejemplo.com (varios, separados por coma)" autocapitalize="none" autocomplete="off">
+      </label>
+      <datalist id="clista"></datalist>
+      <label>Asunto
+        <input type="text" id="casunto" maxlength="150" placeholder="Asunto del mensaje" autocomplete="off">
+      </label>
+      <label>Mensaje
+        <textarea id="ccuerpo" rows="7" maxlength="5000" placeholder="Escribe el mensaje…"></textarea>
+      </label>
+      <div class="row">
+        <button class="btn main" id="cenviar">Enviar correo</button>
+        <button class="btn" id="cplantilla" type="button">Usar mensaje de registro</button>
+      </div>
+      <p id="cmsg"></p>
+    </div>
+  </div>
+
+  <div class="panel" id="panelSenales">
+    <h2>Canal de señales</h2>
+    <p class="hint">Lo que escribas aquí aparece en el chat de señales de la app y les llega como notificación a todos los alumnos. El mensaje fijado se muestra arriba del chat; déjalo vacío y guarda para quitarlo.</p>
+    <div class="mailbox">
+      <label>Escribir en el canal
+        <textarea id="chtexto" rows="3" maxlength="1000" placeholder="Ej.: Hoy hay noticias a las 8:30, atentos…"></textarea>
+      </label>
+      <div class="row">
+        <button class="btn main" id="chenviar" type="button">Enviar al canal</button>
+      </div>
+      <p id="chmsg"></p>
+      <label>Mensaje fijado
+        <textarea id="fjtexto" rows="2" maxlength="300" placeholder="📘 PASO A PASO PARA TOMAR LAS SEÑALES…"></textarea>
+      </label>
+      <div class="row">
+        <button class="btn" id="fjguardar" type="button">Guardar mensaje fijado</button>
+      </div>
+      <p id="fjmsg"></p>
+      <p class="hint">Últimos mensajes del canal</p>
+      <div id="chlista" class="alista"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panelActividad">
+    <h2>Actividad de los alumnos</h2>
+    <p class="hint">Quién entró, cuándo fue su última visita y cuántas clases ha visto. Los que llevan más de 7 días sin entrar salen marcados.</p>
+    <div class="row">
+      <button class="btn main" id="actbtn">Ver actividad</button>
+      <select id="actorden" aria-label="Ordenar">
+        <option value="inactivos">Más tiempo sin entrar primero</option>
+        <option value="recientes">Entraron más recientemente primero</option>
+        <option value="avance">Menos clases vistas primero</option>
+      </select>
+    </div>
+    <div id="actres"></div>
+    <h3 class="subt">Preguntas sin responder</h3>
+    <div id="qpend"></div>
+  </div>
+
+
+  <p class="nota" id="nota"></p>
+
+  <section id="home">
+    <div class="nv-banda">
+      <div class="nv-velas" aria-hidden="true"><i class="s" style="--b:8px;--c:12px;--m:8px;--d:0.00s"></i><i class="s" style="--b:19px;--c:21px;--m:13px;--d:0.05s"></i><i class="s" style="--b:30px;--c:30px;--m:18px;--d:0.10s"></i><i class="b" style="--b:20px;--c:13px;--m:11px;--d:0.15s"></i><i class="s" style="--b:31px;--c:22px;--m:16px;--d:0.20s"></i><i class="s" style="--b:42px;--c:31px;--m:9px;--d:0.25s"></i><i class="s" style="--b:32px;--c:14px;--m:14px;--d:0.30s"></i><i class="b" style="--b:43px;--c:23px;--m:19px;--d:0.35s"></i><i class="s" style="--b:54px;--c:32px;--m:12px;--d:0.40s"></i><i class="s" style="--b:44px;--c:15px;--m:17px;--d:0.45s"></i><i class="s" style="--b:55px;--c:24px;--m:10px;--d:0.50s"></i><i class="b" style="--b:66px;--c:33px;--m:15px;--d:0.55s"></i><i class="s" style="--b:56px;--c:16px;--m:8px;--d:0.60s"></i><i class="s" style="--b:67px;--c:25px;--m:13px;--d:0.65s"></i><i class="s" style="--b:78px;--c:34px;--m:18px;--d:0.70s"></i><i class="b" style="--b:68px;--c:17px;--m:11px;--d:0.75s"></i><i class="s" style="--b:79px;--c:26px;--m:16px;--d:0.80s"></i><i class="s" style="--b:90px;--c:35px;--m:9px;--d:0.85s"></i><i class="s" style="--b:80px;--c:18px;--m:14px;--d:0.90s"></i><i class="b" style="--b:91px;--c:27px;--m:19px;--d:0.95s"></i><i class="s" style="--b:102px;--c:36px;--m:12px;--d:1.00s"></i><i class="s" style="--b:92px;--c:19px;--m:17px;--d:1.05s"></i><i class="s" style="--b:103px;--c:28px;--m:10px;--d:1.10s"></i><i class="b" style="--b:114px;--c:37px;--m:15px;--d:1.15s"></i><i class="s" style="--b:104px;--c:20px;--m:8px;--d:1.20s"></i><i class="s" style="--b:115px;--c:29px;--m:13px;--d:1.25s"></i></div>
+      <nav class="tabs" id="tabs"></nav>
+      <button class="btn main" id="continuar" hidden></button>
+    </div>
+    <div id="grid"></div>
+    <p class="vacio" id="vacio" hidden>No se encontraron clases.</p>
+    
+  </section>
+
+  <section id="watch">
+    <div>
+      <button class="btn" id="back">← Todas las clases</button>
+      <div id="player"></div>
+      <h2 id="wtitle"></h2>
+      <p class="sub" id="wsub"></p>
+      <section class="qa" id="qa" hidden>
+        <h3>💬 Preguntas de la clase</h3>
+        <div class="qform" id="qform">
+          <textarea id="qtexto" maxlength="500" rows="3" placeholder="Escribe tu duda sobre esta clase…"></textarea>
+          <button class="btn main" id="qenviar">Enviar pregunta</button>
+        </div>
+        <p id="qmsg"></p>
+        <div id="qlista"></div>
+      </section>
+    </div>
+    <aside id="side"><h3>Más clases</h3><div id="list"></div></aside>
+  </section>
+
+</main>
+
+<div class="login l2" id="login">
+  <section class="l2-izq" aria-hidden="true">
+    <div class="l2-marca"><img src="logo-web.jpg" alt=""><span>ITMA<b>.</b>academy</span></div>
+    <div class="l2-velas"><i class="s" style="--b:20px;--c:18px;--m:10px;--d:0.00s"></i><i class="s" style="--b:37px;--c:29px;--m:17px;--d:0.06s"></i><i class="s" style="--b:54px;--c:40px;--m:24px;--d:0.12s"></i><i class="b" style="--b:41px;--c:51px;--m:13px;--d:0.18s"></i><i class="s" style="--b:58px;--c:22px;--m:20px;--d:0.24s"></i><i class="s" style="--b:75px;--c:33px;--m:27px;--d:0.30s"></i><i class="s" style="--b:62px;--c:44px;--m:16px;--d:0.36s"></i><i class="b" style="--b:79px;--c:55px;--m:23px;--d:0.42s"></i><i class="s" style="--b:96px;--c:26px;--m:12px;--d:0.48s"></i><i class="s" style="--b:83px;--c:37px;--m:19px;--d:0.54s"></i><i class="s" style="--b:100px;--c:48px;--m:26px;--d:0.60s"></i><i class="b" style="--b:117px;--c:19px;--m:15px;--d:0.66s"></i><i class="s" style="--b:104px;--c:30px;--m:22px;--d:0.72s"></i><i class="s" style="--b:121px;--c:41px;--m:11px;--d:0.78s"></i><i class="s" style="--b:138px;--c:52px;--m:18px;--d:0.84s"></i><i class="b" style="--b:125px;--c:23px;--m:25px;--d:0.90s"></i><i class="s" style="--b:142px;--c:34px;--m:14px;--d:0.96s"></i><i class="s" style="--b:159px;--c:45px;--m:21px;--d:1.02s"></i><i class="s" style="--b:146px;--c:56px;--m:10px;--d:1.08s"></i><i class="b" style="--b:163px;--c:27px;--m:17px;--d:1.14s"></i><i class="s" style="--b:180px;--c:38px;--m:24px;--d:1.20s"></i><i class="s" style="--b:167px;--c:49px;--m:13px;--d:1.26s"></i><i class="s" style="--b:184px;--c:20px;--m:20px;--d:1.32s"></i><i class="b" style="--b:201px;--c:31px;--m:27px;--d:1.38s"></i><i class="s" style="--b:188px;--c:42px;--m:16px;--d:1.44s"></i><i class="s" style="--b:205px;--c:53px;--m:23px;--d:1.50s"></i></div>
+    <div class="l2-texto">
+      <span class="l2-chip"><i></i>Mercado abierto 24/7</span>
+      <h1>Aprende a operar<br><span>índices sintéticos</span><br>con método.</h1>
+    </div>
+    <div class="l2-cinta"><div class="l2-pista"><span><b style="color:#22c7f0">Clases grabadas</b> a tu ritmo</span><span><b style="color:#00e6a0">Señales</b> del bot en la app</span><span><b style="color:#f5b942">Psicotrading</b> y gestión de riesgo</span><span><b style="color:#7fe3ff">Comunidad</b> en Telegram</span><span><b style="color:#22c7f0">Clases grabadas</b> a tu ritmo</span><span><b style="color:#00e6a0">Señales</b> del bot en la app</span><span><b style="color:#f5b942">Psicotrading</b> y gestión de riesgo</span><span><b style="color:#7fe3ff">Comunidad</b> en Telegram</span></div></div>
+  </section>
+  <section class="l2-der">
+  <div class="login-box">
+    <div class="lhead">
+      <h2>Iniciar sesión</h2>
+      <p>Ingresa con el correo con el que te registraron y tu contraseña.</p>
+    </div>
+    <div class="lform" id="lform">
+      <label class="campo" id="campoEmail"><span>Correo</span>
+        <input type="text" id="lemail" placeholder="tucorreo@gmail.com" autocomplete="email" autocapitalize="none" inputmode="email">
+      </label>
+      <label class="campo"><span id="lcodeLabel">Contraseña</span>
+        <div class="pw">
+          <input type="password" id="lcode" placeholder="••••••" autocomplete="current-password">
+          <button type="button" id="lver" aria-label="Mostrar u ocultar la contraseña">👁</button>
+        </div>
+      </label>
+      <button class="btn main" id="lok"><span class="lt">Entrar a mis clases →</span><span class="spin"></span></button>
+      <button type="button" class="linkbtn olv-link" id="olvLink">¿Olvidaste tu contraseña?</button>
+    </div>
+    <div class="cambio-clave" id="primerCambio" style="display:none">
+      <label class="campo"><span>Nueva contraseña</span>
+        <input type="password" id="nuevaClave" placeholder="Mínimo 12 caracteres" minlength="12" autocomplete="new-password">
+      </label>
+      <label class="campo"><span>Confirmar contraseña</span>
+        <input type="password" id="confirmarClave" placeholder="Repite tu contraseña" minlength="12" autocomplete="new-password">
+      </label>
+      <p class="cambio-ayuda">Debe incluir mayúscula, minúscula, número y carácter especial.</p>
+      <button class="btn main" id="guardarClaveInicial" type="button">Guardar contraseña</button>
+      <p id="cambioMsg" role="status" aria-live="polite"></p>
+    </div>
+    <div class="cambio-clave" id="olvido" style="display:none">
+      <div class="olv-paso" id="olvPaso1">
+        <label class="campo"><span>Correo</span>
+          <input type="text" id="olvEmail" placeholder="tucorreo@gmail.com" autocomplete="email" autocapitalize="none" inputmode="email">
+        </label>
+        <button class="btn main" id="olvEnviar" type="button">Enviarme un código</button>
+      </div>
+      <div class="olv-paso" id="olvPaso2" style="display:none">
+        <label class="campo"><span>Código de 6 números</span>
+          <input type="text" id="olvCodigo" placeholder="123456" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+        </label>
+        <label class="campo"><span>Nueva contraseña</span>
+          <input type="password" id="olvNueva" placeholder="Mínimo 12 caracteres" autocomplete="new-password">
+        </label>
+        <label class="campo"><span>Confirmar contraseña</span>
+          <input type="password" id="olvConfirmar" placeholder="Repite tu contraseña" autocomplete="new-password">
+        </label>
+        <p class="cambio-ayuda">Debe incluir mayúscula, minúscula, número y carácter especial.</p>
+        <button class="btn main" id="olvGuardar" type="button">Cambiar contraseña y entrar</button>
+        <button type="button" class="linkbtn" id="olvReenviar">¿No te llegó? Enviar otro código</button>
+      </div>
+      <p id="olvMsg" role="status" aria-live="polite"></p>
+      <button type="button" class="linkbtn olv-volver" id="olvVolver">← Volver a iniciar sesión</button>
+    </div>
+    <p id="lerr"></p>
+    <div class="lpie">
+      <span>Solo tendrás que hacerlo una vez en este dispositivo.</span>
+      <button type="button" class="linkbtn" id="lprof" style="display:none">Soy profesor</button>
+    </div>
+  </div>
+  </section>
+</div>
+
+<div class="pmodal" id="perfil">
+  <div class="pbox">
+    <h2>Mis datos</h2>
+    <div class="pfoto">
+      <span class="avatar grande" id="pf-avatar"></span>
+      <div class="pfbtn">
+        <button class="btn small" id="pf-cambiar" type="button">Cambiar foto</button>
+        <button class="btn small" id="pf-quitar" type="button">Quitar foto</button>
+        <input type="file" id="pf-file" accept="image/*" hidden>
+      </div>
+    </div>
+    <p class="mail">Correo: <b id="pf-email"></b> <small>(no se puede cambiar)</small></p>
+    <input type="text" id="pf-nombre" placeholder="Nombre" autocomplete="given-name">
+    <input type="text" id="pf-apellido" placeholder="Apellido" autocomplete="family-name">
+    <p class="mail">Cambiar contraseña <small>(déjalo vacío para no cambiarla)</small></p>
+    <input type="password" id="pf-actual" placeholder="Contraseña actual" autocomplete="current-password">
+    <input type="password" id="pf-code" placeholder="Nueva contraseña (mínimo 12, con mayúscula, número y símbolo)" autocomplete="new-password">
+    <input type="password" id="pf-code2" placeholder="Repite la nueva contraseña" autocomplete="new-password">
+    <p id="pf-msg"></p>
+    <div class="prow">
+      <button class="btn main" id="pf-ok">Guardar</button>
+      <button class="btn" id="pf-no">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="pdfmodal" id="pdfmodal">
+  <div class="pdfbox">
+    <div class="pdfbar">
+      <h2 id="pdftitle"></h2>
+      <div><a class="btn" id="pdfopen" target="_blank" rel="noopener">Abrir en Drive</a><button class="btn" id="pdfclose">Cerrar</button></div>
+    </div>
+    <iframe id="pdfframe" title="PDF"></iframe>
+  </div>
+</div>
+
+<script src="comunidad.js?v=3"></script>
+<script src="app.js?v=27"></script>
+</body>
+</html>
