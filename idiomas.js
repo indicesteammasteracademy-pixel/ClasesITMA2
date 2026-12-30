@@ -50,7 +50,12 @@
     b.innerHTML = '<svg viewBox="0 0 58 58" aria-hidden="true"><path d="M6 8h30a6 6 0 016 6v14a6 6 0 01-6 6H20l-10 9v-9H6a4 4 0 01-4-4V12a4 4 0 014-4z" fill="#ffd166"/><path d="M28 24h22a5 5 0 015 5v13a5 5 0 01-5 5h-2v8l-9-8H28a5 5 0 01-5-5V29a5 5 0 015-5z" fill="#fff6ee"/><g font-family="Rubik,Inter,sans-serif" font-weight="800" font-size="13" fill="#2b1033" text-anchor="middle"><text x="15" y="25">Oi</text><text x="39" y="40">Hi</text></g></svg><span><b>ITMA Idiomas</b><small>Portugués e inglés, de cero a B1</small></span><i aria-hidden="true">Aprender</i>';
     b.onclick = abrir;
     const tabs = $("tabs");
-    tabs.parentNode.insertBefore(b, tabs);
+    // Arcade e Idiomas van juntos en una fila
+    const fila = document.createElement("div");
+    fila.className = "itma-juegos";
+    tabs.parentNode.insertBefore(fila, tabs);
+    if ($("arcadeBanner")) fila.appendChild($("arcadeBanner"));
+    fila.appendChild(b);
 
     // App móvil: opción en el menú lateral
     const antes = $("menuEditar");
