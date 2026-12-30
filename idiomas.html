@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ITMA Idiomas</title>
+<meta name="claude:search" content="Curso de portugués e inglés por niveles para hispanohablantes, del A1 al B1, en forma de juego para celular. Se avanza por un camino de unidades con lecciones cortas: elegir palabras, armar frases, escuchar, escribir, completar gramática y leer diálogos. Tiene estrellas, racha, repaso de fallos, exámenes de nivel, contrarreloj y duelo de dos personas en un celular. Look arcade con el robot de ITMA. Parecido a una app de idiomas tipo Duolingo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2b1033;--paper:#fff6ee;--soft:#f6dfd0;--sun:#ffd166;--ok:#0b8073;--no:#d3204f;--main:#0b8073;--sky:#0fa595}
+[data-c=en]{--main:#8a2a6b;--sky:#c9356a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--main);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+h1,h2,h3,.num{font:400 26px/1.08 "Lilita One",Rubik,sans-serif;margin:0}
+p{margin:0}[hidden]{display:none!important}
+button{font:700 17px/1.2 Rubik,system-ui,sans-serif;color:var(--ink);border:0;border-radius:16px;min-height:50px;padding:10px 14px;background:#fff;box-shadow:0 4px 0 #0002;cursor:pointer;-webkit-user-select:none;user-select:none}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0002}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.dark{background:var(--ink);color:#fff}.icon{width:46px;min-height:46px;padding:0;display:grid;place-items:center;flex:none;background:var(--paper);box-shadow:none}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#app{position:relative;height:100%;max-width:620px;margin:auto;overflow:hidden;background:var(--paper);display:flex;flex-direction:column}
+.body{flex:1;overflow-y:auto;padding:16px;display:grid;gap:14px;align-content:start}
+.card{background:#fff;border-radius:20px;padding:16px;display:grid;gap:10px}
+.row{display:flex;gap:10px;align-items:center}.row>.g{flex:1}
+.track{height:12px;border-radius:12px;background:#2b103326;overflow:hidden}.track i{display:block;height:100%;border-radius:12px;background:var(--sun);transition:width .35s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<style>
+/* inicio */
+.top{display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--ink);color:#fff}
+.top .cur{display:flex;gap:6px;flex:1}.top .cur button{min-height:44px;padding:0 12px;border-radius:13px;font-size:15px;background:#ffffff1f;color:#fff;box-shadow:none}.top .cur button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.stat{display:flex;align-items:center;gap:5px;font-weight:700}.stat svg{width:22px;height:22px}
+.hero{position:relative;height:212px;flex:none;background:var(--sky);overflow:hidden}.hero>svg:not(.bot){position:absolute;inset:0;width:100%;height:100%}
+.hero .bot{position:absolute;right:22px;bottom:4px;width:104px;height:auto}.hero .say{position:absolute;right:122px;bottom:84px;background:var(--paper);border-radius:16px 16px 3px 16px;padding:7px 13px;font:400 22px/1.1 "Lilita One",Rubik,sans-serif}
+.hero h1{position:absolute;left:16px;top:14px;font-size:34px;color:#fff;max-width:62%}.hero h1 small{display:block;font:500 15px/1.35 Rubik,sans-serif;margin-top:4px}
+.lv{display:flex;gap:8px;padding:10px 12px;background:var(--main);position:sticky;top:0;z-index:3}.lv button{flex:1;min-height:46px;padding:4px;font:400 21px/1 "Lilita One",Rubik,sans-serif;background:#ffffff2e;color:#fff;box-shadow:none;display:flex;gap:6px;align-items:center;justify-content:center}.lv button[aria-pressed=true]{background:var(--paper);color:var(--ink)}.lv svg.i{width:18px;height:18px}
+.scroll{flex:1;overflow-y:auto}
+.un{display:flex;align-items:center;gap:10px;padding:13px 16px;background:var(--soft)}.un div{flex:1}.un h2{font-size:23px}.un p{font-size:15px}.un button{min-height:44px;font-size:15px;box-shadow:none}
+.path{display:grid;gap:14px;padding:20px 0 24px}
+.nd{display:flex;flex-direction:column;align-items:center;gap:5px;justify-self:center;position:relative;transform:translateX(var(--x));font-size:14px;font-weight:500}
+.nd button{width:78px;height:72px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--main);color:#fff;box-shadow:0 7px 0 #0003,inset 0 0 0 5px #fff3}.nd button svg.i{width:34px;height:34px}
+.nd.lock button{background:#d9c3bb;color:#8d7480;box-shadow:0 7px 0 #0001}.nd.now button{background:var(--sun);color:var(--ink);animation:lat 1.4s infinite}@keyframes lat{50%{transform:translateY(-5px)}}
+.sts{display:flex;gap:1px;height:16px}.sts svg{width:16px;height:16px;fill:#2b103326}.sts .on{fill:#e29a00}
+.exam{margin:16px;background:var(--ink);color:#fff;border-radius:22px;padding:16px;display:flex;gap:14px;align-items:center}.exam p{font-size:15px;margin:4px 0 10px}.exam .bot{width:72px;flex:none}.exam button{background:var(--sun)}
+nav{display:flex;background:var(--paper);border-top:2px solid var(--soft);padding-bottom:env(safe-area-inset-bottom);flex:none}nav button{flex:1;background:none;box-shadow:none;border-radius:0;min-height:58px;padding:6px 0;font-size:13px;font-weight:500;display:grid;justify-items:center;gap:2px}nav button[aria-current=page]{font-weight:700;color:var(--main);box-shadow:inset 0 4px 0 var(--main)}
+/* lección */
+.les{display:flex;align-items:center;gap:12px;padding:12px 14px}.les .track{flex:1}
+.ex h2{font-size:25px}.ex{gap:18px}
+.pr{display:flex;gap:12px;align-items:flex-end}.pr .bot{width:78px;flex:none;background:var(--sky);border-radius:20px;padding:5px 5px 0}.pr .b{background:#fff;border-radius:18px 18px 18px 4px;padding:13px 15px;font-size:20px;font-weight:500;line-height:1.3;flex:0 1 auto;display:flex;gap:10px;align-items:center;overflow-wrap:anywhere}
+.au{background:var(--main);color:#fff}.big .au{width:112px;height:92px;border-radius:26px}.big .au svg{width:46px;height:46px}.big{display:flex;gap:12px;justify-content:center;align-items:flex-end}
+.ops{display:grid;gap:10px}.ops button{text-align:left;font-weight:500;font-size:18px;min-height:54px}.ops button[aria-pressed=true]{box-shadow:0 0 0 4px var(--main)}.ops .ok{background:var(--ok);color:#fff;opacity:1}.ops .no{background:var(--no);color:#fff;opacity:1}
+.linea{min-height:118px;border-bottom:3px solid #2b103326;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding-bottom:10px}.fichas{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}.fichas button,.linea button{min-height:46px;padding:8px 13px;font-weight:500;font-size:18px}.fichas button:disabled{opacity:.16}
+.pares{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pares button{font-weight:500;min-height:56px;overflow-wrap:anywhere}.pares button[aria-pressed=true]{box-shadow:0 0 0 4px var(--main)}.pares .ok{background:#cdebe5}.pares .no{background:#ffc2cf}
+input{font:500 19px Rubik,sans-serif;color:var(--ink);background:#fff;border:3px solid #2b103326;border-radius:16px;min-height:56px;padding:8px 16px;width:100%}
+.link{background:none;box-shadow:none;font-weight:500;font-size:15px;text-decoration:underline;justify-self:center}
+.dl{display:grid;gap:8px}.dl div{background:#fff;border-radius:16px 16px 16px 4px;padding:9px 13px;margin-right:34px}.dl div.r{margin:0 0 0 34px;border-radius:16px 16px 4px 16px;background:var(--soft)}.dl b{display:block;font-size:14px}
+.pie{padding:14px 16px max(16px,env(safe-area-inset-bottom));display:grid;gap:10px;flex:none}.pie.si{background:#bfe8df}.pie.mal{background:#ffd0da}.pie h3{font-size:23px}.pie .dark{width:100%}
+.gu p{font-size:17px;line-height:1.45}.gu b{color:var(--main)}
+.vo{list-style:none;margin:0;padding:0;background:#fff;border-radius:18px;overflow:hidden}.vo li{display:flex;gap:10px;align-items:center;padding:7px 8px 7px 14px}.vo li+li{border-top:2px solid var(--paper)}.vo span{flex:1}.vo b,.vo small{display:block}.vo small{font-size:15px}
+.fin{text-align:center;justify-items:center;align-content:center;gap:16px;background:var(--sun)}.fin .bot{width:150px;animation:sal .6s 4 alternate}@keyframes sal{to{transform:translateY(-22px)}}.fin h1{font-size:40px}.fin .sts{height:54px;gap:6px}.fin .sts svg{width:54px;height:54px;fill:#2b103322}.fin .sts .on{fill:#fff;stroke:var(--ink);stroke-width:1.4}.fin .row{gap:28px}.fin .num{font-size:32px}.fin .row p{font-size:15px}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}.conf i{position:absolute;top:-20px;width:10px;height:15px;animation:cae 2.6s linear forwards}@keyframes cae{to{transform:translateY(110vh) rotate(900deg)}}
+/* retos */
+.rt{display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:22px;width:100%}.rt svg.i{width:44px;height:44px;flex:none}.rt b{display:block;font:400 23px/1.1 "Lilita One",Rubik,sans-serif}.rt span{font-weight:500;font-size:15px}
+.rk{list-style:none;padding:0;margin:0}.rk li{display:flex;gap:10px;padding:8px 0}.rk span{flex:1}
+.duo{height:100%;display:grid;grid-template-rows:1fr 74px 1fr}.duo>section{display:grid;gap:10px;padding:14px;align-content:center;background:var(--sky)}.duo>section:first-child{transform:rotate(180deg);background:#ff7a45}.duo .ops{grid-template-columns:1fr 1fr}.duo .ops button{text-align:center;min-height:62px;padding:6px}.duo .num{color:#fff;display:flex;justify-content:space-between;font-size:22px}.duo .mid{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px}.duo .mid b{font:400 25px/1.05 "Lilita One",Rubik,sans-serif;text-align:center;flex:1}.duo .mid b:first-child{transform:rotate(180deg)}
+.meta{display:flex;gap:8px}.meta button{flex:1;padding:8px 4px;box-shadow:none;background:var(--paper)}.meta button[aria-pressed=true]{background:var(--ink);color:#fff}
+.sem{display:flex;justify-content:space-between;font-size:14px;text-align:center}.sem i{display:block;width:34px;height:34px;border-radius:50%;background:var(--soft);margin-bottom:3px}.sem .on{background:var(--sun);box-shadow:inset 0 0 0 4px #e29a00}
+.bien{background:var(--sky);align-content:center;text-align:center;justify-items:center}.bien .bot{width:140px}.bien h1{font-size:42px;color:#fff}.bien .card{width:100%;text-align:left}
+@media(max-width:374px){.top .cur button{padding:0 8px;font-size:14px}.hero h1{font-size:29px}}
+</style>
+<script>
+/* CURSO ITMA IDIOMAS. Cada unidad sirve para los dos idiomas:
+   v = palabras  español|portugués|inglés      s = frases  español|portugués|inglés
+   d = diálogo   quién|portugués|inglés        q = preguntas del diálogo  pregunta|correcta|otra|otra
+   pt / en = guía de gramática de cada idioma: t título, x explicación, g huecos  frase|correcta|otra|otra */
+const CURSO=[
+/* ================= A1 ================= */
+{n:'Saludos',e:'Saluda, preséntate y despídete',
+v:`hola|oi|hello
+buenos días|bom dia|good morning
+buenas noches|boa noite|good night
+gracias|obrigado|thank you
+por favor|por favor|please
+adiós|tchau|goodbye
+nombre|nome|name
+sí|sim|yes
+no|não|no
+amigo|amigo|friend
+hasta mañana|até amanhã|see you tomorrow
+perdón|desculpa|sorry`,
+s:`Yo soy Ana.|Eu sou a Ana.|I am Ana.
+¿Cómo te llamas?|Qual é o seu nome?|What is your name?
+Mi nombre es Carlos.|Meu nome é Carlos.|My name is Carlos.
+¿Cómo estás?|Como você está?|How are you?
+Estoy bien, gracias.|Eu estou bem, obrigado.|I am fine, thank you.
+Ella es mi amiga.|Ela é minha amiga.|She is my friend.
+Nosotros somos estudiantes.|Nós somos estudantes.|We are students.
+Mucho gusto.|Muito prazer.|Nice to meet you.`,
+d:`Lucas|Oi! Meu nome é Lucas. E o seu?|Hello! My name is Lucas. And yours?
+Marta|Eu sou a Marta. Muito prazer!|I am Marta. Nice to meet you!
+Lucas|Você é estudante?|Are you a student?
+Marta|Sim, eu sou estudante. Até amanhã!|Yes, I am a student. See you tomorrow!`,
+q:`¿Qué es Marta?|Estudiante|Profesora|Médica
+¿Cuándo se vuelven a ver?|Mañana|Esta noche|El lunes`,
+pt:{t:'Los pronombres y el verbo ser',x:['<b>eu sou, você é, ele/ela é, nós somos, vocês são, eles são</b>.','En Brasil se usa <b>você</b> para decir «tú». Va con el verbo de «él»: você é.','Un hombre dice <b>obrigado</b> y una mujer dice <b>obrigada</b>.'],
+g:`Eu ___ colombiano.|sou|é|somos
+Você ___ meu amigo.|é|sou|são
+Nós ___ estudantes.|somos|sou|é
+Eles ___ amigos.|são|é|sou
+A Marta diz: muito ___!|obrigada|obrigado|obrigados`},
+en:{t:'El verbo to be',x:['<b>I am, you are, he/she/it is, we are, they are</b>.','Significa «ser» y también «estar»: I am Ana, I am fine.','En inglés siempre se dice quién hace la acción. No se dice «am Ana», se dice <b>I am Ana</b>.'],
+g:`I ___ a student.|am|is|are
+You ___ my friend.|are|am|is
+She ___ Ana.|is|are|am
+We ___ friends.|are|is|am
+They ___ fine.|are|am|is`}},
+
+{n:'Países y trabajo',e:'Di de dónde eres y en qué trabajas',
+v:`país|país|country
+ciudad|cidade|city
+trabajo|trabalho|job
+profesor|professor|teacher
+médico|médico|doctor
+abogado|advogado|lawyer
+cocinero|cozinheiro|cook
+vendedor|vendedor|salesperson
+empresa|empresa|company
+oficina|escritório|office
+idioma|língua|language
+extranjero|estrangeiro|foreigner`,
+s:`Yo soy de Colombia.|Eu sou da Colômbia.|I am from Colombia.
+¿De dónde eres?|De onde você é?|Where are you from?
+Él es profesor.|Ele é professor.|He is a teacher.
+Ella no es abogada.|Ela não é advogada.|She is not a lawyer.
+Yo vivo en Bogotá.|Eu moro em Bogotá.|I live in Bogotá.
+Yo hablo español.|Eu falo espanhol.|I speak Spanish.
+¿Eres médico?|Você é médico?|Are you a doctor?
+Trabajo en una oficina.|Eu trabalho em um escritório.|I work in an office.`,
+d:`Paula|De onde você é, Diego?|Where are you from, Diego?
+Diego|Eu sou da Colômbia, mas moro em São Paulo.|I am from Colombia, but I live in São Paulo.
+Paula|E qual é o seu trabalho?|And what is your job?
+Diego|Eu sou cozinheiro. Trabalho em um hotel.|I am a cook. I work in a hotel.`,
+q:`¿Dónde vive Diego?|En São Paulo|En Colombia|En un hotel
+¿En qué trabaja?|Es cocinero|Es vendedor|Es profesor`,
+pt:{t:'De + el, la: do, da',x:['<b>de + o = do</b> y <b>de + a = da</b>: o Brasil, do Brasil; a Colômbia, da Colômbia.','Las ciudades casi nunca llevan artículo: <b>de</b> São Paulo. Excepción famosa: o Rio, <b>do</b> Rio.','Para negar, pon <b>não</b> antes del verbo: ela não é advogada.'],
+g:`Eu sou ___ Brasil.|do|da|de
+Ela é ___ Colômbia.|da|do|de
+Nós somos ___ São Paulo.|de|do|da
+Ele ___ é médico.|não|no|nem
+Eu ___ em Bogotá.|moro|mora|moram`},
+en:{t:'A, an, y cómo negar y preguntar',x:['Las profesiones llevan <b>a</b> o <b>an</b>: he is <b>a</b> teacher. Se usa <b>an</b> si empieza con sonido de vocal: <b>an</b> office.','Para negar, pon <b>not</b> después: she is not (isn’t) a lawyer.','Para preguntar, el verbo va primero: <b>Are you</b> a doctor?'],
+g:`He is ___ teacher.|a|an|the
+I work in ___ office.|an|a|at
+She ___ a lawyer.|is not|not is|no is
+___ you from Colombia?|Are|Is|Am
+I am ___ Bogotá.|from|of|at`}},
+
+{n:'La familia',e:'Presenta a tu familia',
+v:`madre|mãe|mother
+padre|pai|father
+hermano|irmão|brother
+hermana|irmã|sister
+hijo|filho|son
+hija|filha|daughter
+abuela|avó|grandmother
+esposo|marido|husband
+esposa|esposa|wife
+perro|cachorro|dog
+bebé|bebê|baby
+joven|jovem|young`,
+s:`Esta es mi familia.|Esta é a minha família.|This is my family.
+Yo tengo dos hermanos.|Eu tenho dois irmãos.|I have two brothers.
+Mi madre es médica.|Minha mãe é médica.|My mother is a doctor.
+Su nombre es Pedro. (de él)|O nome dele é Pedro.|His name is Pedro.
+Ella tiene un hijo.|Ela tem um filho.|She has a son.
+¿Tienes hijos?|Você tem filhos?|Do you have children?
+Nuestra casa es pequeña.|Nossa casa é pequena.|Our house is small.
+Mi abuela tiene un perro.|Minha avó tem um cachorro.|My grandmother has a dog.`,
+d:`Bia|Quem é este na foto?|Who is this in the photo?
+Rafa|É o meu irmão. O nome dele é Tiago.|It is my brother. His name is Tiago.
+Bia|E ela? É a sua mãe?|And her? Is she your mother?
+Rafa|Não, é a minha avó. Ela tem oitenta anos!|No, she is my grandmother. She is eighty years old!`,
+q:`¿Quién es Tiago?|El hermano de Rafa|El padre de Rafa|El hijo de Rafa
+¿Quién tiene ochenta años?|La abuela|La madre|Bia`,
+pt:{t:'Mío, tuyo, de él, de ella',x:['<b>meu / minha</b> (mi), <b>seu / sua</b> (tu), <b>nosso / nossa</b> (nuestro). Concuerdan con la cosa: <b>minha</b> casa.','Para «su» de otra persona se usa <b>dele</b> (de él) y <b>dela</b> (de ella), después del nombre: o nome <b>dele</b>.','Verbo ter: <b>eu tenho, você tem, nós temos, eles têm</b>.'],
+g:`___ mãe é médica.|Minha|Meu|Meus
+O nome ___ é Pedro.|dele|seu ele|do
+Eu ___ dois irmãos.|tenho|tem|temos
+Ela ___ um filho.|tem|tenho|têm
+___ irmão é jovem.|Meu|Minha|Minhas`},
+en:{t:'My, your, his, her · have y has',x:['<b>my, your, his</b> (de él), <b>her</b> (de ella), <b>our, their</b>. No cambian con el plural: my brothers.','<b>I have, you have, we have, they have</b>, pero <b>he/she has</b>.','La edad se dice con <b>to be</b>: she <b>is</b> eighty years old, no «has».'],
+g:`Pedro is my brother. ___ wife is Ana.|His|Her|Your
+Ana is my sister. ___ son is Luis.|Her|His|She
+She ___ a dog.|has|have|is
+I ___ two sisters.|have|has|am
+He ___ twenty years old.|is|has|have`}},
+
+{n:'Números y hora',e:'Cuenta, di la hora y los días',
+v:`uno|um|one
+dos|dois|two
+tres|três|three
+cinco|cinco|five
+diez|dez|ten
+veinte|vinte|twenty
+cien|cem|one hundred
+lunes|segunda-feira|Monday
+viernes|sexta-feira|Friday
+domingo|domingo|Sunday
+semana|semana|week
+hoy|hoje|today`,
+s:`¿Qué hora es?|Que horas são?|What time is it?
+Son las tres.|São três horas.|It is three o'clock.
+La clase es a las ocho.|A aula é às oito horas.|The class is at eight o'clock.
+Hoy es lunes.|Hoje é segunda-feira.|Today is Monday.
+Trabajo de lunes a viernes.|Eu trabalho de segunda a sexta.|I work from Monday to Friday.
+Mi cumpleaños es en mayo.|Meu aniversário é em maio.|My birthday is in May.
+Tengo veinte años.|Eu tenho vinte anos.|I am twenty years old.
+El domingo no trabajo.|No domingo eu não trabalho.|On Sunday I do not work.`,
+d:`Aluna|Que dia é a aula?|What day is the class?
+Professor|É na sexta-feira, às sete da noite.|It is on Friday, at seven in the evening.
+Aluna|E quantas horas dura?|And how long is it?
+Professor|Duas horas. Termina às nove.|Two hours. It ends at nine.`,
+q:`¿Qué día es la clase?|El viernes|El jueves|El lunes
+¿A qué hora termina?|A las nueve|A las siete|A las dos`,
+pt:{t:'La hora y los días',x:['Los días se numeran desde el domingo: <b>segunda</b> (lunes), <b>terça, quarta, quinta, sexta</b>, sábado, domingo.','«A las» se dice <b>às</b>: às oito horas. «A la una» es <b>à uma</b>. Mediodía: <b>ao meio-dia</b>.','Uno y dos cambian: um / <b>uma</b>, dois / <b>duas</b>: duas horas.'],
+g:`A aula é ___ oito horas.|às|as|os
+São ___ horas da tarde.|duas|dois|dos
+O dia depois de segunda-feira é ___.|terça-feira|quarta-feira|quinta-feira
+___ três horas.|São|É|Está
+Eu ___ vinte anos.|tenho|sou|estou`},
+en:{t:'At, on, in',x:['<b>at</b> con la hora: at eight o’clock.','<b>on</b> con los días: on Monday, on Sunday.','<b>in</b> con meses y años: in May, in 2026. Los días y meses se escriben con mayúscula.'],
+g:`The class is ___ eight o'clock.|at|on|in
+I do not work ___ Sunday.|on|in|at
+My birthday is ___ May.|in|on|at
+What time ___ it?|is|are|has
+I work ___ Monday to Friday.|from|at|since`}},
+
+{n:'Comida y bebida',e:'Pide y di qué te gusta',
+v:`agua|água|water
+pan|pão|bread
+leche|leite|milk
+pollo|frango|chicken
+arroz|arroz|rice
+huevo|ovo|egg
+queso|queijo|cheese
+fruta|fruta|fruit
+jugo|suco|juice
+desayuno|café da manhã|breakfast
+almuerzo|almoço|lunch
+cena|jantar|dinner`,
+s:`Me gusta el café.|Eu gosto de café.|I like coffee.
+No me gusta el queso.|Eu não gosto de queijo.|I do not like cheese.
+Quiero un jugo de naranja.|Eu quero um suco de laranja.|I want an orange juice.
+¿Quieres agua?|Você quer água?|Do you want water?
+Tengo hambre.|Eu estou com fome.|I am hungry.
+Yo como pan con huevo.|Eu como pão com ovo.|I eat bread with egg.
+El pollo está rico.|O frango está gostoso.|The chicken is delicious.
+Ella bebe leche.|Ela bebe leite.|She drinks milk.`,
+d:`Garçom|Bom dia! O que você quer?|Good morning! What would you like?
+Clara|Eu quero um café com leite, por favor.|I would like a coffee with milk, please.
+Garçom|E para comer?|And to eat?
+Clara|Pão com queijo. Eu não gosto de ovo.|Bread with cheese. I do not like eggs.`,
+q:`¿Qué bebe Clara?|Café con leche|Jugo|Agua
+¿Qué no le gusta?|El huevo|El queso|El pan`,
+pt:{t:'Gostar de y querer',x:['<b>gostar</b> siempre lleva <b>de</b>: eu gosto <b>de</b> café. Con artículo: gosto <b>do</b> café daqui.','<b>eu quero, você quer, nós queremos, eles querem</b>.','Hambre, sed y sueño van con <b>estar com</b>: estou com fome, estou com sede.'],
+g:`Eu gosto ___ café.|de|o|com
+Você ___ água?|quer|quero|querem
+Eu ___ com fome.|estou|tenho|sou
+Nós ___ de frango.|gostamos|gosto|gosta
+Ela não ___ de leite.|gosta|gosto|gostam`},
+en:{t:'I like y I would like',x:['<b>I like</b> = me gusta. <b>I would like</b> (I’d like) = quisiera, para pedir con cortesía.','Con he y she el verbo lleva <b>s</b>: she like<b>s</b>, he drink<b>s</b>.','Hambre y sed van con <b>to be</b>: I <b>am</b> hungry, I <b>am</b> thirsty.'],
+g:`I ___ like a coffee, please.|would|am|do
+She ___ coffee.|likes|like|liking
+I ___ hungry.|am|have|do
+I ___ not like cheese.|do|am|does
+He ___ milk.|drinks|drink|is drink`}},
+
+{n:'Casa y ciudad',e:'Ubica lugares y pide direcciones',
+v:`calle|rua|street
+cocina|cozinha|kitchen
+habitación|quarto|bedroom
+baño|banheiro|bathroom
+ventana|janela|window
+puerta|porta|door
+silla|cadeira|chair
+supermercado|supermercado|supermarket
+playa|praia|beach
+cerca|perto|near
+lejos|longe|far
+izquierda|esquerda|left`,
+s:`El banco está cerca.|O banco fica perto.|The bank is near.
+¿Dónde está el baño?|Onde fica o banheiro?|Where is the bathroom?
+Hay una farmacia en la calle.|Tem uma farmácia na rua.|There is a pharmacy on the street.
+Hay dos sillas en la cocina.|Tem duas cadeiras na cozinha.|There are two chairs in the kitchen.
+Gira a la izquierda.|Vire à esquerda.|Turn left.
+El gato está debajo de la mesa.|O gato está embaixo da mesa.|The cat is under the table.
+La playa está lejos de aquí.|A praia fica longe daqui.|The beach is far from here.
+Mi habitación tiene una ventana.|Meu quarto tem uma janela.|My bedroom has a window.`,
+d:`Turista|Desculpa, onde fica o supermercado?|Sorry, where is the supermarket?
+Moça|Fica perto. Vire à esquerda na farmácia.|It is near. Turn left at the pharmacy.
+Turista|E tem um banco na rua?|And is there a bank on the street?
+Moça|Sim, tem um banco ao lado do supermercado.|Yes, there is a bank next to the supermarket.`,
+q:`¿Dónde hay que girar a la izquierda?|En la farmacia|En el banco|En el supermercado
+¿Dónde está el banco?|Al lado del supermercado|Lejos|Detrás de la farmacia`,
+pt:{t:'Tem, fica, y no / na',x:['«Hay» en Brasil se dice <b>tem</b>: tem uma farmácia.','Para ubicar lugares se usa <b>fica</b>: onde fica o banheiro?','<b>em + o = no</b>, <b>em + a = na</b>: na rua, no banco. No confundas <b>no</b> (en el) con <b>não</b>.'],
+g:`Tem uma farmácia ___ rua.|na|no|em a
+O livro está ___ quarto.|no|na|não
+Onde ___ o banheiro?|fica|tem|é está
+___ duas cadeiras aqui.|Tem|Fica|São
+A praia fica longe ___.|daqui|aqui de|de cá`},
+en:{t:'There is y there are',x:['«Hay» es <b>there is</b> para una cosa y <b>there are</b> para varias.','Para preguntar se invierte: <b>Is there</b> a bank?','<b>in</b> dentro, <b>on</b> sobre, <b>under</b> debajo, <b>next to</b> al lado de.'],
+g:`There ___ a pharmacy here.|is|are|has
+There ___ two chairs.|are|is|have
+___ there a bank near here?|Is|Are|Has
+The book is ___ the table.|on|at|to
+The bank is next ___ the hotel.|to|of|from`}},
+
+{n:'Mi rutina',e:'Cuenta lo que haces cada día',
+v:`despertarse|acordar|wake up
+trabajar|trabalhar|work
+estudiar|estudar|study
+dormir|dormir|sleep
+llegar|chegar|arrive
+salir|sair|go out
+leer|ler|read
+siempre|sempre|always
+nunca|nunca|never
+a veces|às vezes|sometimes
+temprano|cedo|early
+tarde|tarde|late`,
+s:`Me despierto a las seis.|Eu acordo às seis.|I wake up at six.
+Ella estudia inglés todos los días.|Ela estuda inglês todos os dias.|She studies English every day.
+¿Trabajas los sábados?|Você trabalha aos sábados?|Do you work on Saturdays?
+Nunca llego tarde.|Eu nunca chego tarde.|I never arrive late.
+Él no trabaja hoy.|Ele não trabalha hoje.|He does not work today.
+A veces leo por la noche.|Às vezes eu leio à noite.|Sometimes I read at night.
+Nosotros comemos en casa.|Nós comemos em casa.|We eat at home.
+Siempre tomo café por la mañana.|Eu sempre tomo café de manhã.|I always drink coffee in the morning.`,
+d:`Júlia|A que horas você acorda?|What time do you wake up?
+André|Às cinco. Eu sempre acordo cedo.|At five. I always wake up early.
+Júlia|Nossa! E o que você faz?|Wow! And what do you do?
+André|Eu estudo inglês e depois trabalho.|I study English and then I work.`,
+q:`¿A qué hora se despierta André?|A las cinco|A las seis|A las siete
+¿Qué hace primero?|Estudia inglés|Trabaja|Desayuna`,
+pt:{t:'El presente',x:['<b>-ar</b>: eu fal<b>o</b>, você fal<b>a</b>, nós fal<b>amos</b>, eles fal<b>am</b>.','<b>-er</b>: eu com<b>o</b>, você com<b>e</b>, nós com<b>emos</b>, eles com<b>em</b>. En <b>-ir</b>: eu abr<b>o</b>, você abr<b>e</b>, nós abr<b>imos</b>.','<b>Acordar</b> es «despertarse» y no lleva «me»: eu acordo às seis. Es un falso amigo: no significa «acordar».'],
+g:`Ela ___ inglês.|estuda|estudo|estudam
+Nós ___ em casa.|comemos|como|comem
+Eu ___ às seis.|acordo|me acordo|acorda
+Eles ___ no banco.|trabalham|trabalha|trabalho
+Você ___ cedo?|chega|chego|chegam`},
+en:{t:'Do, does y la s',x:['Con <b>he, she, it</b> el verbo lleva s: she studie<b>s</b>, he work<b>s</b>.','Para preguntar y negar se usa <b>do</b> o <b>does</b>: Do you work? He <b>does not</b> work.','Con does el verbo pierde la s: does she <b>work</b>? Y <b>always, never</b> van antes del verbo.'],
+g:`She ___ English every day.|studies|study|studying
+___ you work on Saturdays?|Do|Does|Are
+He ___ not work today.|does|do|is
+Does she ___ early?|arrive|arrives|arriving
+I ___ late.|never arrive|arrive never|am never arrive`}},
+
+{n:'De compras',e:'Pregunta precios y compra',
+v:`tienda|loja|store
+ropa|roupa|clothes
+camisa|camisa|shirt
+zapatos|sapatos|shoes
+barato|barato|cheap
+caro|caro|expensive
+precio|preço|price
+tarjeta|cartão|credit card
+rojo|vermelho|red
+negro|preto|black
+azul|azul|blue
+grande|grande|big`,
+s:`¿Cuánto cuesta esta camisa?|Quanto custa esta camisa?|How much is this shirt?
+Estos zapatos son caros.|Estes sapatos são caros.|These shoes are expensive.
+Quiero comprar una camisa azul.|Eu quero comprar uma camisa azul.|I want to buy a blue shirt.
+¿Puedo pagar con tarjeta?|Posso pagar com cartão?|Can I pay by card?
+Es muy barato.|É muito barato.|It is very cheap.
+Solo estoy mirando.|Estou só olhando.|I am just looking.
+¿Tienen una más grande?|Vocês têm uma maior?|Do you have a bigger one?
+La tienda abre a las diez.|A loja abre às dez.|The store opens at ten.`,
+d:`Cliente|Quanto custa esta camisa vermelha?|How much is this red shirt?
+Vendedora|Cinquenta reais.|Fifty reais.
+Cliente|E aquela preta?|And that black one?
+Vendedora|Aquela é mais barata: trinta reais.|That one is cheaper: thirty reais.
+Cliente|Eu quero a preta. Posso pagar com cartão?|I want the black one. Can I pay by card?`,
+q:`¿Cuánto cuesta la camisa roja?|Cincuenta reales|Treinta reales|Cuarenta reales
+¿Cuál compra el cliente?|La negra|La roja|Las dos`,
+pt:{t:'Este, esse, aquele y el plural',x:['<b>este/esta</b> (aquí), <b>esse/essa</b> (ahí), <b>aquele/aquela</b> (allá).','Plural normal con s: camisa<b>s</b>. Las palabras en <b>-ão</b> suelen cambiar a <b>-ões</b>: cartão, cart<b>ões</b>.','Las palabras en <b>-l</b> cambian a <b>-is</b>: azul, azu<b>is</b>; hotel, hot<b>éis</b>.'],
+g:`Dois ___.|cartões|cartãos|cartãoes
+Os sapatos são ___.|azuis|azules|azuls
+___ camisa aqui é bonita.|Esta|Este|Aquele
+Quanto ___ os sapatos?|custam|custa|custo
+___ loja lá longe é cara.|Aquela|Aquele|Este`},
+en:{t:'This, that, these, those',x:['Cerca: <b>this</b> (uno), <b>these</b> (varios). Lejos: <b>that</b> (uno), <b>those</b> (varios).','<b>How much</b> para precios y lo que no se cuenta. <b>How many</b> para lo que sí se cuenta: how many shirts?','El color va antes y nunca lleva s: <b>black</b> shoes.'],
+g:`How ___ is this shirt?|much|many|cost
+How ___ shoes do you have?|many|much|any
+___ shoes here are cheap.|These|This|That
+I like that ___.|blue shirt|shirt blue|blues shirt
+___ store over there is expensive.|That|These|Those`}},
+
+/* ================= A2 ================= */
+{n:'De viaje',e:'Planea un viaje y muévete',
+v:`viaje|viagem|trip
+avión|avião|plane
+autobús|ônibus|bus
+tren|trem|train
+equipaje|bagagem|luggage
+boleto|passagem|ticket
+aeropuerto|aeroporto|airport
+pasaporte|passaporte|passport
+mañana (día siguiente)|amanhã|tomorrow
+reservar|reservar|book
+maleta|mala|suitcase
+vacaciones|férias|vacation`,
+s:`Voy a viajar a Brasil.|Eu vou viajar para o Brasil.|I am going to travel to Brazil.
+¿Cuándo vas a volver?|Quando você vai voltar?|When are you going to come back?
+Vamos a tomar el autobús.|Nós vamos pegar o ônibus.|We are going to take the bus.
+El tren sale a las nueve.|O trem sai às nove.|The train leaves at nine.
+Necesito comprar el boleto.|Eu preciso comprar a passagem.|I need to buy the ticket.
+Mi maleta es muy pesada.|Minha mala é muito pesada.|My suitcase is very heavy.
+No voy a llevar mucho equipaje.|Eu não vou levar muita bagagem.|I am not going to take much luggage.
+¿Cuánto tarda el viaje?|Quanto tempo demora a viagem?|How long does the trip take?`,
+d:`Sofia|O que você vai fazer nas férias?|What are you going to do on vacation?
+Caio|Vou viajar para a praia com a minha irmã.|I am going to travel to the beach with my sister.
+Sofia|Vocês vão de avião?|Are you going by plane?
+Caio|Não, vamos de ônibus. É mais barato.|No, we are going by bus. It is cheaper.`,
+q:`¿Con quién viaja Caio?|Con su hermana|Con Sofia|Solo
+¿Por qué van en autobús?|Es más barato|Es más rápido|No hay aviones`,
+pt:{t:'El futuro con ir',x:['<b>vou, vai, vamos, vão + verbo</b>, sin la «a» del español: eu <b>vou viajar</b>.','El medio de transporte lleva <b>de</b>: de ônibus, de avião. Caminando es <b>a pé</b>.','Las palabras en <b>-agem</b> son femeninas: <b>a</b> viagem, <b>a</b> passagem.'],
+g:`Eu vou ___ amanhã.|viajar|a viajar|viajo
+Nós ___ pegar o trem.|vamos|vou|vão
+Eles ___ voltar no domingo.|vão|vai|vamos
+Vamos ___ ônibus.|de|em|por
+___ viagem é longa.|A|O|Os`},
+en:{t:'El futuro con going to',x:['<b>am / is / are + going to + verbo</b>: I am going to travel.','Se usa para planes que ya decidiste.','El transporte lleva <b>by</b>: by bus, by plane. Caminando es <b>on foot</b>.'],
+g:`I am ___ to travel.|going|go|goes
+She ___ going to call you.|is|are|does
+We are going to ___ the bus.|take|taking|takes
+They are going ___ plane.|by|in|on
+___ you going to come back?|Are|Do|Is`}},
+
+{n:'Ayer',e:'Cuenta lo que pasó',
+v:`ayer|ontem|yesterday
+semana pasada|semana passada|last week
+fiesta|festa|party
+película|filme|movie
+partido|jogo|game
+comprar|comprar|buy
+olvidar|esquecer|forget
+encontrar|encontrar|find
+perder|perder|lose
+ganar|ganhar|win
+cansado|cansado|tired
+divertido|divertido|fun`,
+s:`Ayer trabajé mucho.|Ontem eu trabalhei muito.|Yesterday I worked a lot.
+Fui al cine con mis amigos.|Eu fui ao cinema com meus amigos.|I went to the movies with my friends.
+¿Qué hiciste ayer?|O que você fez ontem?|What did you do yesterday?
+Ella no vino a la fiesta.|Ela não veio à festa.|She did not come to the party.
+Perdí mi teléfono.|Eu perdi meu celular.|I lost my phone.
+Compramos una casa el año pasado.|Nós compramos uma casa no ano passado.|We bought a house last year.
+La película fue muy buena.|O filme foi muito bom.|The movie was very good.
+Olvidé tu nombre.|Eu esqueci seu nome.|I forgot your name.`,
+d:`Nina|Você foi à festa no sábado?|Did you go to the party on Saturday?
+Léo|Fui, mas cheguei tarde. Perdi o ônibus.|I did, but I arrived late. I missed the bus.
+Nina|E gostou?|And did you like it?
+Léo|Gostei muito. Dancei até as três!|I liked it a lot. I danced until three!`,
+q:`¿Por qué llegó tarde Léo?|Perdió el autobús|Tenía que trabajar|Se quedó dormido
+¿Hasta qué hora bailó?|Hasta las tres|Hasta las dos|Hasta medianoche`,
+pt:{t:'El pasado (pretérito perfeito)',x:['<b>-ar</b>: eu fal<b>ei</b>, você fal<b>ou</b>. <b>-er</b>: eu com<b>i</b>, você com<b>eu</b>. <b>-ir</b>: eu abr<b>i</b>, você abr<b>iu</b>.','Irregulares: ir y ser, <b>fui / foi</b>; fazer, <b>fiz / fez</b>; ter, <b>tive / teve</b>; vir, <b>vim / veio</b>.','El portugués usa este pasado también donde el español dice «he comido»: já <b>comi</b>.'],
+g:`Ontem eu ___ muito.|trabalhei|trabalhou|trabalho
+Ela ___ pão.|comeu|comi|comeram
+Você ___ ao cinema?|foi|fui|fiz
+O que você ___ ontem?|fez|fiz|faz
+Eu ___ meu celular.|perdi|perdeu|perco`},
+en:{t:'El pasado simple',x:['Regulares con <b>-ed</b>: work<b>ed</b>, arriv<b>ed</b>. Irregulares: go, <b>went</b>; buy, <b>bought</b>; lose, <b>lost</b>; forget, <b>forgot</b>.','Para preguntar y negar se usa <b>did</b>, y el verbo vuelve a su forma normal: did you <b>go</b>?','To be en pasado: I/he/she <b>was</b>, you/we/they <b>were</b>.'],
+g:`Yesterday I ___ a lot.|worked|work|working
+She ___ to the movies.|went|goed|go
+Did you ___ the movie?|like|liked|likes
+They did not ___.|come|came|coming
+The party ___ fun.|was|were|did`}},
+
+{n:'Salud y cuerpo',e:'Explica cómo te sientes',
+v:`cabeza|cabeça|head
+mano|mão|hand
+pie|pé|foot
+espalda|costas|back
+estómago|estômago|stomach
+dolor|dor|pain
+fiebre|febre|fever
+enfermo|doente|sick
+descansar|descansar|rest
+medicina|remédio|medicine
+sangre|sangue|blood
+gripe|gripe|flu`,
+s:`Me duele la cabeza.|Estou com dor de cabeça.|I have a headache.
+Tengo fiebre.|Eu estou com febre.|I have a fever.
+Deberías descansar.|Você deveria descansar.|You should rest.
+Tienes que tomar agua.|Você tem que beber água.|You have to drink water.
+Ella está enferma desde ayer.|Ela está doente desde ontem.|She has been sick since yesterday.
+Necesito ver a un médico.|Eu preciso ver um médico.|I need to see a doctor.
+No deberías trabajar hoy.|Você não deveria trabalhar hoje.|You should not work today.
+Me siento mejor.|Eu me sinto melhor.|I feel better.`,
+d:`Médica|O que você está sentindo?|How are you feeling?
+Paciente|Estou com febre e dor de cabeça.|I have a fever and a headache.
+Médica|Desde quando?|Since when?
+Paciente|Desde segunda-feira.|Since Monday.
+Médica|Você deveria descansar e beber muita água.|You should rest and drink a lot of water.`,
+q:`¿Qué tiene el paciente?|Fiebre y dolor de cabeza|Dolor de espalda|Dolor de estómago
+¿Desde cuándo?|Desde el lunes|Desde ayer|Desde el viernes`,
+pt:{t:'Estar com y dar consejos',x:['Los síntomas van con <b>estar com</b>: estou <b>com</b> febre, estou <b>com</b> dor de cabeça.','Obligación: <b>ter que + verbo</b>. Consejo: <b>deveria + verbo</b>.','Cambian de género: <b>a dor</b> (el dolor) y <b>o sangue</b> (la sangre).'],
+g:`Eu estou ___ febre.|com|de|em
+Você tem ___ descansar.|que|a|para
+Ela ___ beber água.|deveria|devo|deveriam de
+___ dor é forte.|A|O|Um
+Ele ___ com dor de cabeça.|está|tem|é`},
+en:{t:'Should y have to',x:['Consejo: <b>should + verbo</b>, sin to y sin s: she should rest.','Obligación: <b>have to / has to + verbo</b>.','Los síntomas van con <b>have</b>: I have a fever, I have a headache.'],
+g:`You should ___.|rest|to rest|resting
+She ___ to see a doctor.|has|have|should
+I ___ a headache.|have|am|do
+You ___ not work today.|should|have|are
+He should ___ water.|drink|drinks|to drink`}},
+
+{n:'Clima y ropa',e:'Habla de lo que está pasando ahora',
+v:`lluvia|chuva|rain
+sol|sol|sun
+frío|frio|cold
+calor|calor|heat
+nieve|neve|snow
+viento|vento|wind
+paraguas|guarda-chuva|umbrella
+chaqueta|jaqueta|jacket
+pantalón|calça|pants
+vestido|vestido|dress
+verano|verão|summer
+invierno|inverno|winter`,
+s:`Está lloviendo.|Está chovendo.|It is raining.
+Hace mucho calor hoy.|Está muito calor hoje.|It is very hot today.
+Llevo una chaqueta negra.|Estou usando uma jaqueta preta.|I am wearing a black jacket.
+¿Qué estás haciendo?|O que você está fazendo?|What are you doing?
+Lleva el paraguas.|Leve o guarda-chuva.|Take the umbrella.
+Los niños están jugando afuera.|As crianças estão brincando lá fora.|The children are playing outside.
+En invierno hace frío.|No inverno faz frio.|In winter it is cold.
+No está nevando.|Não está nevando.|It is not snowing.`,
+d:`Mãe|Você vai sair? Está chovendo!|Are you going out? It is raining!
+Filho|Vou. Estou procurando o guarda-chuva.|Yes. I am looking for the umbrella.
+Mãe|Está atrás da porta. E leve a jaqueta, está frio.|It is behind the door. And take the jacket, it is cold.
+Filho|Já estou usando, mãe!|I am already wearing it, mom!`,
+q:`¿Qué busca el hijo?|El paraguas|La chaqueta|La puerta
+¿Dónde está?|Detrás de la puerta|En la cocina|Afuera`,
+pt:{t:'Lo que pasa ahora: estar + -ndo',x:['<b>estou, está, estamos, estão + -ando / -endo / -indo</b>: estou fal<b>ando</b>, está chov<b>endo</b>.','<b>brincar</b> es jugar de los niños, <b>jogar</b> es jugar un deporte o videojuego y <b>tocar</b> es para instrumentos.','El clima: <b>está</b> frio, <b>faz</b> frio, <b>está</b> chovendo.'],
+g:`Eu estou ___.|estudando|estudar|estudo
+Está ___ muito.|chovendo|chovando|chover
+As crianças ___ brincando.|estão|está|são
+Eles estão ___ futebol.|jogando|brincando|tocando
+Ela está ___ violão.|tocando|jogando|brincando`},
+en:{t:'Lo que pasa ahora: am / is / are + -ing',x:['<b>I am working</b> (ahora). <b>I work</b> (siempre).','El clima siempre lleva <b>it</b>: <b>it is</b> raining, <b>it is</b> cold.','Ropa puesta: <b>wear</b>. I am wearing a jacket.'],
+g:`It is ___.|raining|rain|rains
+They ___ playing outside.|are|is|do
+___ is very cold today.|It|He|There
+What are you ___?|doing|do|does
+Every day I ___ at eight.|work|am working|working`}},
+
+{n:'En el restaurante',e:'Reserva, pide y paga',
+v:`mesa|mesa|table
+carta|cardápio|menu
+cuenta (por pagar)|conta|bill
+mesero|garçom|waiter
+plato|prato|dish
+vaso|copo|glass
+cuchillo|faca|knife
+tenedor|garfo|fork
+cuchara|colher|spoon
+postre|sobremesa|dessert
+propina|gorjeta|tip
+carne|carne|meat`,
+s:`Una mesa para dos, por favor.|Uma mesa para dois, por favor.|A table for two, please.
+¿Me puede traer la carta?|Pode me trazer o cardápio?|Can you bring me the menu?
+¿Qué me recomienda?|O que você recomenda?|What do you recommend?
+La cuenta, por favor.|A conta, por favor.|The bill, please.
+Soy vegetariano, no como carne.|Eu sou vegetariano, não como carne.|I am vegetarian, I do not eat meat.
+Quisiera un vaso de agua.|Eu gostaria de um copo de água.|I would like a glass of water.
+La comida está fría.|A comida está fria.|The food is cold.
+¿Podría cambiar el plato?|Você poderia trocar o prato?|Could you change the dish?`,
+d:`Garçom|Boa noite! Já escolheram?|Good evening! Have you decided?
+Iara|Eu gostaria do peixe com arroz.|I would like the fish with rice.
+Garçom|O peixe acabou, desculpe. O frango é muito bom.|We are out of fish, sorry. The chicken is very good.
+Iara|Então o frango. E poderia me trazer um copo de água?|Then the chicken. And could you bring me a glass of water?`,
+q:`¿Por qué no pide pescado?|Se acabó|Es caro|No le gusta
+¿Qué va a comer?|Pollo|Arroz con carne|Postre`,
+pt:{t:'Pedir con cortesía',x:['De menos a más cortés: <b>eu quero, você pode…?, eu gostaria de…, você poderia…?</b>','En Brasil el pronombre va antes del verbo: pode <b>me</b> trazer.','Falsos amigos: <b>copo</b> es vaso (no copo de nieve), <b>prato</b> es plato y <b>sobremesa</b> es postre.'],
+g:`Eu ___ de um café.|gostaria|quero|gosto que
+Você poderia ___ ajudar?|me|eu|mim
+Quero um ___ de água.|copo|prato|garfo
+Pode me ___ a conta?|trazer|traz|trago
+Depois do almoço, a ___.|sobremesa|mesa|gorjeta`},
+en:{t:'Can, could, would',x:['<b>Can I…?</b> es normal. <b>Could you…?</b> es más cortés.','Después de can, could y would el verbo va sin to: could you <b>bring</b>…','<b>would like</b> sí lleva to antes de verbo: I would like <b>to order</b>.'],
+g:`Could you ___ me the menu?|bring|to bring|brings
+I would like ___ order.|to|for|a
+Can I ___ the bill?|have|has|to have
+A table ___ two, please.|for|of|to
+___ you change the dish?|Could|Would to|Are`}},
+
+{n:'Personas y comparaciones',e:'Describe y compara',
+v:`alto|alto|tall
+bajo|baixo|short
+pelo|cabelo|hair
+ojos|olhos|eyes
+bonito|bonito|beautiful
+fuerte|forte|strong
+inteligente|inteligente|smart
+amable|gentil|kind
+perezoso|preguiçoso|lazy
+rápido|rápido|fast
+mejor|melhor|better
+peor|pior|worse`,
+s:`Ella es más alta que yo.|Ela é mais alta do que eu.|She is taller than me.
+Este teléfono es mejor.|Este celular é melhor.|This phone is better.
+Él tiene el pelo largo.|Ele tem cabelo comprido.|He has long hair.
+Es la ciudad más grande del país.|É a maior cidade do país.|It is the biggest city in the country.
+El tren es más rápido que el autobús.|O trem é mais rápido do que o ônibus.|The train is faster than the bus.
+Mi hermano es tan alto como mi padre.|Meu irmão é tão alto quanto meu pai.|My brother is as tall as my father.
+¿Cómo es tu hermana?|Como é a sua irmã?|What is your sister like?
+Ella tiene ojos verdes.|Ela tem olhos verdes.|She has green eyes.`,
+d:`Tati|Como é o seu novo chefe?|What is your new boss like?
+Beto|É mais jovem do que o outro e muito gentil.|He is younger than the other one and very kind.
+Tati|Melhor do que o Sérgio?|Better than Sérgio?
+Beto|Muito melhor! O Sérgio era o pior chefe da empresa.|Much better! Sérgio was the worst boss in the company.`,
+q:`¿Cómo es el nuevo jefe?|Joven y amable|Mayor y serio|Perezoso
+¿Qué dice Beto de Sérgio?|Era el peor jefe|Era el mejor jefe|Era su amigo`,
+pt:{t:'Más que, tan como, el más',x:['<b>mais … do que</b>, <b>menos … do que</b>, <b>tão … quanto</b>.','Irregulares: bom, <b>melhor</b>; mau o ruim, <b>pior</b>; grande, <b>maior</b>; pequeno, <b>menor</b>. No se dice «mais grande».','El superlativo: <b>o mais</b> alto <b>da</b> turma, <b>a maior</b> cidade.'],
+g:`São Paulo é ___ do que o Rio.|maior|mais grande|mais maior
+Ela é ___ alta do que eu.|mais|maior|tão
+Ele é tão forte ___ o irmão.|quanto|que|do que
+Este filme é ___ do que o outro.|melhor|mais bom|bem
+Ele é o mais alto ___ turma.|da|que|em`},
+en:{t:'Comparativos y superlativos',x:['Palabras cortas: tall<b>er</b> than, <b>the</b> tall<b>est</b>. Largas: <b>more</b> expensive than, <b>the most</b> expensive.','Irregulares: good, <b>better, best</b>; bad, <b>worse, worst</b>.','Igualdad: <b>as</b> tall <b>as</b>. Para «¿cómo es?»: what is she <b>like</b>?'],
+g:`She is ___ than me.|taller|more tall|tallest
+This phone is ___ than that one.|better|gooder|more good
+It is the ___ city in the country.|biggest|bigger|most big
+This car is ___ expensive.|more|most than|er
+He is as strong ___ his brother.|as|than|like`}},
+
+{n:'Tiempo libre',e:'Invita y habla de tus gustos',
+v:`nadar|nadar|swim
+correr|correr|run
+bailar|dançar|dance
+cantar|cantar|sing
+cocinar|cozinhar|cook
+gimnasio|academia|gym
+libro|livro|book
+canción|música|song
+juego|jogo|game
+fin de semana|fim de semana|weekend
+aburrido|chato|boring
+juntos|juntos|together`,
+s:`Me encanta cocinar.|Eu adoro cozinhar.|I love cooking.
+¿Quieres salir conmigo?|Você quer sair comigo?|Do you want to go out with me?
+Vamos a la playa este fin de semana.|Vamos à praia neste fim de semana.|Let's go to the beach this weekend.
+Te llamo mañana.|Eu te ligo amanhã.|I will call you tomorrow.
+No me gusta correr.|Eu não gosto de correr.|I do not like running.
+Voy al gimnasio tres veces por semana.|Eu vou à academia três vezes por semana.|I go to the gym three times a week.
+¿Qué haces en tu tiempo libre?|O que você faz no tempo livre?|What do you do in your free time?
+Ella canta muy bien.|Ela canta muito bem.|She sings very well.`,
+d:`Mila|Quer ir ao cinema no sábado?|Do you want to go to the movies on Saturday?
+Hugo|No sábado eu não posso. Vou jogar futebol.|I can't on Saturday. I am going to play soccer.
+Mila|E no domingo?|And on Sunday?
+Hugo|No domingo sim! Eu te ligo de manhã.|Sunday, yes! I will call you in the morning.`,
+q:`¿Qué hace Hugo el sábado?|Juega fútbol|Va al cine|Trabaja
+¿Qué va a hacer el domingo por la mañana?|Llamar a Mila|Jugar fútbol|Ir a la playa`,
+pt:{t:'Me, te y conmigo',x:['En Brasil el pronombre va antes del verbo: eu <b>te</b> ligo, ela <b>me</b> chamou.','<b>comigo</b> (conmigo), <b>com você</b> (contigo), <b>com a gente</b> (con nosotros).','<b>a gente</b> significa «nosotros» y va con el verbo de «él»: a gente <b>vai</b>.'],
+g:`Eu ___ ligo amanhã.|te|tu|ti
+Você quer sair ___?|comigo|com eu|com mim
+A gente ___ à praia.|vai|vamos|vão
+Ela ___ chamou para a festa.|me|eu|mim
+Eu adoro ___.|dançar|a dançar|de dançar`},
+en:{t:'Verbos con -ing y let’s',x:['Después de <b>like, love, enjoy, hate</b> va el verbo con <b>-ing</b>: I love cooking.','Después de <b>want</b> y <b>need</b> va <b>to</b>: I want to go.','Para proponer: <b>let’s</b> + verbo. Para prometer algo en el momento: <b>I will</b> (I’ll) call you.'],
+g:`I enjoy ___.|dancing|dance|to dance
+Do you want ___ out?|to go|going|go
+Let's ___ to the beach.|go|going|to go
+I ___ call you tomorrow.|will|am|do
+She sings very ___.|well|good|better`}},
+
+{n:'Teléfono e internet',e:'Resuelve problemas y evita falsos amigos',
+v:`celular|celular|cell phone
+contraseña|senha|password
+pantalla|tela|screen
+mensaje|mensagem|message
+correo|e-mail|email
+archivo|arquivo|file
+borrar|apagar|delete
+descargar|baixar|download
+enviar|enviar|send
+cargador|carregador|charger
+apellido|sobrenome|last name
+error|erro|error`,
+s:`Olvidé mi contraseña.|Esqueci a minha senha.|I forgot my password.
+Ya envié el correo.|Eu já enviei o e-mail.|I have already sent the email.
+¿Has visto mi cargador?|Você viu meu carregador?|Have you seen my charger?
+El internet está muy lento.|A internet está muito lenta.|The internet is very slow.
+Todavía no he descargado el archivo.|Ainda não baixei o arquivo.|I have not downloaded the file yet.
+Mándame un mensaje.|Me manda uma mensagem.|Send me a message.
+La pantalla está rota.|A tela está quebrada.|The screen is broken.
+No borres las fotos.|Não apague as fotos.|Do not delete the photos.`,
+d:`Suporte|Suporte técnico, bom dia.|Technical support, good morning.
+Vera|Bom dia. Não consigo entrar na minha conta.|Good morning. I can't get into my account.
+Suporte|Você já tentou mudar a senha?|Have you tried changing the password?
+Vera|Já, mas o e-mail não chegou.|Yes, but the email has not arrived.
+Suporte|Olhe na pasta de spam, por favor.|Look in the spam folder, please.`,
+q:`¿Qué problema tiene Vera?|No puede entrar a su cuenta|Se le rompió la pantalla|Perdió el celular
+¿Dónde debe buscar?|En la carpeta de spam|En sus fotos|En la tienda`,
+pt:{t:'Falsos amigos con el español',x:['<b>esquisito</b> = raro. <b>gostoso</b> = rico. <b>polvo</b> = pulpo. <b>borracha</b> = borrador.','<b>sobrenome</b> = apellido y <b>apelido</b> = apodo. <b>vaso</b> = florero o maceta. <b>largo</b> = ancho.','<b>já</b> = ya, <b>ainda não</b> = todavía no: ainda não baixei. Para «no puedo» (no lo logro): <b>não consigo</b>.'],
+g:`«Que esquisito» quer dizer que é ___.|estranho|gostoso|caro
+Silva é o meu ___.|sobrenome|apelido|nome de usuário
+O apelido dele é ___.|Zeca|Oliveira|Fernandes
+___ não enviei o e-mail.|Ainda|Já|Nunca já
+Não ___ entrar na conta.|consigo|consegue|conseguir`},
+en:{t:'Present perfect: have + participio',x:['Para algo pasado que importa ahora: I <b>have sent</b> the email. Con he y she: <b>has</b> sent.','<b>already</b> = ya, <b>yet</b> = todavía (al final, en negaciones y preguntas).','Falsos amigos: <b>actually</b> = en realidad, <b>library</b> = biblioteca, <b>exit</b> = salida, <b>success</b> = éxito.'],
+g:`I ___ sent the email.|have|has|am
+She has ___ the file.|downloaded|download|downloading
+I have not finished ___.|yet|already|ever
+Have you ___ my charger?|seen|saw|see
+«Actually» significa ___.|en realidad|actualmente|activamente`}},
+
+/* ================= B1 ================= */
+{n:'Recuerdos y experiencias',e:'Cuenta historias del pasado',
+v:`infancia|infância|childhood
+recuerdo|lembrança|memory
+crecer|crescer|grow up
+mudarse|mudar-se|move
+barrio|bairro|neighborhood
+escuela|escola|school
+extrañar|sentir falta de|miss
+de repente|de repente|suddenly
+mientras|enquanto|while
+antes|antes|before
+sueño (al dormir)|sonho|dream
+miedo|medo|fear`,
+s:`Cuando era niño, vivía en el campo.|Quando eu era criança, morava no campo.|When I was a child, I lived in the country.
+Estaba durmiendo cuando sonó el teléfono.|Eu estava dormindo quando o telefone tocou.|I was sleeping when the phone rang.
+¿Alguna vez has viajado solo?|Você já viajou sozinho?|Have you ever traveled alone?
+Nunca he visto la nieve.|Eu nunca vi neve.|I have never seen snow.
+Antes jugábamos en la calle.|Antes a gente brincava na rua.|We used to play in the street.
+Extraño a mi familia.|Eu sinto falta da minha família.|I miss my family.
+Ella tenía miedo de los perros.|Ela tinha medo de cachorro.|She was afraid of dogs.
+Mientras él cocinaba, yo leía.|Enquanto ele cozinhava, eu lia.|While he was cooking, I was reading.`,
+d:`Rosa|Você sempre morou aqui?|Have you always lived here?
+Davi|Não. Quando eu era criança, morava em uma cidade pequena.|No. When I was a child, I lived in a small town.
+Rosa|E do que você mais sente falta?|And what do you miss the most?
+Davi|Das ruas tranquilas. A gente brincava até tarde e ninguém tinha medo.|The quiet streets. We used to play until late and nobody was afraid.`,
+q:`¿Dónde vivía Davi de niño?|En una ciudad pequeña|En la playa|En el mismo lugar
+¿Qué extraña más?|Las calles tranquilas|La escuela|La comida`,
+pt:{t:'Morava o morei',x:['Costumbres y descripciones: <b>-ava</b> y <b>-ia</b>. Eu mor<b>ava</b>, eu com<b>ia</b>. Irregulares: ser, <b>era</b>; ter, <b>tinha</b>; ir, <b>ia</b>.','Hechos terminados: <b>morei</b> lá dois anos.','Extrañar es <b>sentir falta de</b> o <b>ter saudade de</b>. Y «¿alguna vez?» es <b>já</b>: você já viajou?'],
+g:`Quando eu ___ criança, brincava na rua.|era|fui|sou
+Antes nós ___ juntos.|estudávamos|estudaremos|estudarmos
+Eu ___ dormindo quando você ligou.|estava|estive|era
+Ela ___ medo de cachorro.|tinha|teve que|era
+Ontem eu ___ com ele.|falei|falava sempre|falo`},
+en:{t:'Used to, was -ing y have you ever',x:['Costumbres que ya no: <b>used to</b> + verbo. We used to play.','Una acción larga que otra interrumpe: I <b>was sleeping</b> when the phone <b>rang</b>.','Experiencias sin fecha: <b>have you ever</b>…? <b>I have never</b>… Si dices cuándo, usa pasado simple: I went <b>in 2020</b>.'],
+g:`I ___ to live in the country.|used|use|was
+I was ___ when you called.|sleeping|slept|sleep
+Have you ever ___ snow?|seen|saw|see
+I ___ to Brazil in 2020.|went|have gone|have been
+While he ___ cooking, I was reading.|was|did|has`}},
+
+{n:'Trabajo y entrevista',e:'Habla de tu experiencia laboral',
+v:`entrevista|entrevista|interview
+jefe|chefe|boss
+sueldo|salário|salary
+contrato|contrato|contract
+habilidad|habilidade|skill
+horario|horário|schedule
+reunión|reunião|meeting
+contratar|contratar|hire
+renunciar|pedir demissão|resign
+equipo|equipe|team
+meta|meta|goal
+experiencia|experiência|experience`,
+s:`Trabajo aquí desde hace tres años.|Eu trabalho aqui há três anos.|I have been working here for three years.
+Me gustaría trabajar en su empresa.|Eu gostaria de trabalhar na sua empresa.|I would like to work at your company.
+¿Cuáles son tus puntos fuertes?|Quais são os seus pontos fortes?|What are your strengths?
+Tengo experiencia en ventas.|Eu tenho experiência em vendas.|I have experience in sales.
+Aprendo rápido y trabajo bien en equipo.|Eu aprendo rápido e trabalho bem em equipe.|I learn fast and I work well in a team.
+Él renunció la semana pasada.|Ele pediu demissão na semana passada.|He resigned last week.
+La reunión fue aplazada.|A reunião foi adiada.|The meeting was postponed.
+¿Cuándo podría empezar?|Quando você poderia começar?|When could you start?`,
+d:`Gerente|Por que você gostaria de trabalhar conosco?|Why would you like to work with us?
+Lia|Porque quero crescer e aprender com uma boa equipe.|Because I want to grow and learn from a good team.
+Gerente|Há quanto tempo você trabalha com vendas?|How long have you been working in sales?
+Lia|Há cinco anos. E falo três línguas.|For five years. And I speak three languages.
+Gerente|Ótimo. Você poderia começar em março?|Great. Could you start in March?`,
+q:`¿Cuánta experiencia tiene Lia en ventas?|Cinco años|Tres años|Un año
+¿Cuándo podría empezar?|En marzo|En mayo|Mañana`,
+pt:{t:'Há, desde y el condicional',x:['Tiempo que lleva pasando: presente + <b>há</b>. Trabalho aqui <b>há</b> três anos. Con fecha: <b>desde</b> 2023.','Condicional con <b>-ia</b>: eu gostar<b>ia</b>, nós gostar<b>íamos</b>. Irregulares: fazer, <b>faria</b>; dizer, <b>diria</b>.','«Con nosotros» formal es <b>conosco</b>.'],
+g:`Trabalho aqui ___ dois anos.|há|desde|faz que
+Moro em Cali ___ 2020.|desde|há|em
+Eu ___ de falar com o chefe.|gostaria|gostará que|gosto a
+O que você ___ no meu lugar?|faria|fazeria|fará
+Você quer trabalhar ___?|conosco|com nós|com nos`},
+en:{t:'For, since y have been -ing',x:['Algo que empezó antes y sigue: <b>I have been working here</b>. No se dice «I work here since».','<b>for</b> + duración: for three years. <b>since</b> + inicio: since 2023.','Pregunta: <b>How long have you been</b> working here?'],
+g:`I have been working here ___ two years.|for|since|from
+She has lived here ___ 2020.|since|for|in
+How long have you ___ studying?|been|be|being
+He has ___ working all day.|been|be|is
+I ___ been waiting for an hour.|have|am|has`}},
+
+{n:'Dinero y banco',e:'Ahorra, paga y cuida tus cuentas',
+v:`dinero|dinheiro|money
+ahorrar|economizar|save
+gastar|gastar|spend
+prestar|emprestar|lend
+deuda|dívida|debt
+cuenta bancaria|conta bancária|bank account
+efectivo|dinheiro vivo|cash
+impuesto|imposto|tax
+préstamo|empréstimo|loan
+descuento|desconto|discount
+retirar (dinero)|sacar|withdraw
+presupuesto|orçamento|budget`,
+s:`Tengo que pagar la cuenta hoy.|Eu tenho que pagar a conta hoje.|I have to pay the bill today.
+No necesitas pagar en efectivo.|Você não precisa pagar em dinheiro.|You do not have to pay in cash.
+¿Me podrías prestar cien pesos?|Você poderia me emprestar cem pesos?|Could you lend me one hundred pesos?
+Debemos gastar menos.|Nós devemos gastar menos.|We must spend less.
+Quiero abrir una cuenta bancaria.|Eu quero abrir uma conta bancária.|I want to open a bank account.
+Ella ahorra un poco cada mes.|Ela economiza um pouco todo mês.|She saves a little every month.
+Los impuestos subieron este año.|Os impostos subiram este ano.|Taxes went up this year.
+Nunca compartas tu contraseña.|Nunca compartilhe a sua senha.|Never share your password.`,
+d:`Ivo|Não consigo economizar nada!|I can't save anything!
+Carla|Você tem um orçamento?|Do you have a budget?
+Ivo|Não. Eu preciso ter um?|No. Do I need to have one?
+Carla|Precisa. Primeiro anote tudo o que você gasta. Você não precisa ganhar mais, precisa gastar melhor.|You do. First write down everything you spend. You don't have to earn more, you need to spend better.`,
+q:`¿Qué problema tiene Ivo?|No logra ahorrar|Perdió su trabajo|Tiene una deuda
+¿Qué le aconseja Carla hacer primero?|Anotar lo que gasta|Pedir un préstamo|Ganar más`,
+pt:{t:'Precisar, ter que, dever',x:['<b>precisar + verbo</b>, sin «de»: preciso pagar. <b>precisar de + cosa</b>: preciso <b>de</b> dinheiro.','<b>não precisa</b> = no hace falta. <b>não deve</b> = no debe.','<b>emprestar</b> es prestar. «Pedir prestado» es <b>pegar emprestado</b>. Y <b>sacar</b> es retirar dinero.'],
+g:`Eu preciso ___ dinheiro.|de|a|em
+Eu preciso ___ a conta.|pagar|de pago|pago
+Você não ___ ir, já está tudo pago.|precisa|deve de|tem
+Você pode me ___ dez reais?|emprestar|pegar|dever
+Vou ___ dinheiro no banco.|sacar|tirar de|gastar de`},
+en:{t:'Must, have to, don’t have to',x:['<b>must</b> y <b>have to</b> = obligación.','Cuidado al negar: <b>must not</b> = está prohibido; <b>do not have to</b> = no hace falta.','<b>lend</b> es prestar (dar) y <b>borrow</b> es pedir prestado (recibir).'],
+g:`It is free. You ___ pay.|don't have to|must not|have to
+It is secret. You ___ tell anyone.|must not|don't have to|have to
+She ___ to pay the bill.|has|must|have
+Can I ___ your pen?|borrow|lend|spend
+Could you ___ me ten dollars?|lend|borrow|save`}},
+
+{n:'Trading y mercados',e:'Habla de tus operaciones',
+v:`mercado|mercado|market
+precio de entrada|preço de entrada|entry price
+riesgo|risco|risk
+ganancia|lucro|profit
+pérdida|prejuízo|loss
+vela|vela|candle
+tendencia|tendência|trend
+operación|operação|trade
+señal|sinal|signal
+subir|subir|rise
+caer|cair|fall
+apalancamiento|alavancagem|leverage`,
+s:`Si el precio sube, cierro la operación.|Se o preço subir, eu fecho a operação.|If the price rises, I will close the trade.
+No arriesgues más del dos por ciento.|Não arrisque mais de dois por cento.|Do not risk more than two percent.
+La tendencia es bajista.|A tendência é de baixa.|The trend is bearish.
+Si no hay señal, no entro.|Se não houver sinal, eu não entro.|If there is no signal, I will not enter.
+El mercado estuvo muy volátil hoy.|O mercado esteve muito volátil hoje.|The market was very volatile today.
+Ayer cerré con una pérdida pequeña.|Ontem fechei com um prejuízo pequeno.|Yesterday I closed with a small loss.
+Siempre pongo un stop antes de entrar.|Eu sempre coloco um stop antes de entrar.|I always set a stop before entering.
+Practica primero en una cuenta demo.|Pratique primeiro em uma conta demo.|Practice first on a demo account.`,
+d:`Aluno|O ouro está subindo. Devo comprar?|Gold is rising. Should I buy?
+Mentor|Qual é o seu plano?|What is your plan?
+Aluno|Se o preço romper a resistência, eu compro.|If the price breaks the resistance, I will buy.
+Mentor|E se cair?|And if it falls?
+Aluno|O stop me tira com uma perda de um por cento.|The stop takes me out with a one percent loss.
+Mentor|Então espere o sinal. Nenhuma operação é garantida.|Then wait for the signal. No trade is guaranteed.`,
+q:`¿Cuándo va a comprar el alumno?|Si el precio rompe la resistencia|De inmediato|Si el precio cae
+¿Cuánto arriesga?|El uno por ciento|El diez por ciento|Nada`,
+pt:{t:'Se + futuro del subjuntivo',x:['Para condiciones reales del futuro, el portugués usa una forma propia: se o preço <b>subir</b>, se <b>cair</b>.','En verbos regulares es igual al infinitivo: se eu <b>comprar</b>. Irregulares: ter, <b>tiver</b>; ser e ir, <b>for</b>; fazer, <b>fizer</b>; haver, <b>houver</b>.','También con <b>quando</b>: quando o mercado <b>abrir</b>, eu te aviso.'],
+g:`Se o preço ___, eu vendo.|cair|cai|caísse
+Se eu ___ tempo, estudo hoje.|tiver|tenho|ter
+Quando o mercado ___, eu te aviso.|abrir|abre|abriu
+Se ___ possível, espere.|for|é|ser
+Se você ___ a lição, vai aprender.|fizer|faz|fazer`},
+en:{t:'Primer condicional',x:['<b>If + presente, will + verbo</b>: if the price rises, I <b>will</b> close.','Después de if no va will: no se dice «if the price will rise».','Consejo: if it falls, you <b>should</b> wait. Lo mismo con <b>when</b>: when the market opens, I will call you.'],
+g:`If the price ___, I will sell.|falls|will fall|fell
+If I have time, I ___ study.|will|am|did
+When the market ___, I will call you.|opens|will open|opened
+If there is no signal, I ___ enter.|won't|don't will|am not
+You will lose money if you ___ too much.|risk|will risk|risked`}},
+
+{n:'Redes y contenido',e:'Crea videos y habla con tu audiencia',
+v:`seguidor|seguidor|follower
+publicar|postar|post
+compartir|compartilhar|share
+comentario|comentário|comment
+guion|roteiro|script
+grabar|gravar|record
+editar|editar|edit
+marca|marca|brand
+audiencia|público|audience
+enlace|link|link
+subtítulos|legendas|subtitles
+en vivo|ao vivo|live`,
+s:`El video que grabaste ayer se volvió viral.|O vídeo que você gravou ontem viralizou.|The video that you recorded yesterday went viral.
+Sígueme para más consejos.|Me siga para mais dicas.|Follow me for more tips.
+Déjame un comentario.|Deixe um comentário.|Leave me a comment.
+Espero que te guste el video.|Espero que você goste do vídeo.|I hope you like the video.
+Tal vez haga un en vivo mañana.|Talvez eu faça uma live amanhã.|Maybe I will go live tomorrow.
+Necesito a alguien que edite mis videos.|Preciso de alguém que edite meus vídeos.|I need someone who can edit my videos.
+Los primeros tres segundos son los más importantes.|Os primeiros três segundos são os mais importantes.|The first three seconds are the most important.
+El enlace está en mi perfil.|O link está no meu perfil.|The link is in my profile.`,
+d:`Gabi|Meu último vídeo teve poucas visualizações.|My last video got few views.
+Theo|Como ele começa?|How does it start?
+Gabi|Eu me apresento durante dez segundos.|I introduce myself for ten seconds.
+Theo|Talvez seja muito. Comece com uma pergunta que prenda o público.|Maybe that is too much. Start with a question that hooks the audience.
+Gabi|Boa ideia! Vou gravar de novo.|Good idea! I will record it again.`,
+q:`¿Cómo empieza el video de Gabi?|Se presenta diez segundos|Con una pregunta|Con música
+¿Qué le aconseja Theo?|Empezar con una pregunta|Hacer videos largos|Borrar el video`,
+pt:{t:'Espero que, talvez: presente del subjuntivo',x:['Después de <b>espero que, quero que, talvez, para que</b> el verbo cambia de vocal: gostar, que você gost<b>e</b>; comer, que você com<b>a</b>.','Irregulares: ser, <b>seja</b>; ter, <b>tenha</b>; fazer, <b>faça</b>; ir, <b>vá</b>; poder, <b>possa</b>.','En redes el pronombre va al inicio aunque la norma escrita diga otra cosa: <b>me siga</b>.'],
+g:`Espero que você ___ do vídeo.|goste|gosta|gostar
+Talvez eu ___ uma live.|faça|faço|fazer
+Quero que vocês ___ comigo.|aprendam|aprendem|aprender
+Espero que ___ útil.|seja|é|ser
+Gravo legendas para que todos ___ entender.|possam|podem|poder`},
+en:{t:'Who, which, that',x:['<b>who</b> para personas: someone <b>who</b> edits videos. <b>which</b> o <b>that</b> para cosas: a video <b>that</b> went viral.','Puedes quitar that cuando después viene el sujeto: the video <b>(that) you recorded</b>.','<b>whose</b> = cuyo, de quien: a creator <b>whose</b> videos are funny.'],
+g:`I need someone ___ can edit.|who|which|whose
+The video ___ I posted went viral.|that|who|what
+She is a creator ___ videos are funny.|whose|who|which
+This is the app ___ I use.|which|who|whose
+People ___ comment help you grow.|who|which|whose`}},
+
+{n:'Opiniones',e:'Opina, defiende y acepta otra idea',
+v:`opinión|opinião|opinion
+acuerdo|acordo|agreement
+sin embargo|no entanto|however
+aunque|embora|although
+además|além disso|besides
+por lo tanto|portanto|therefore
+ventaja|vantagem|advantage
+desventaja|desvantagem|disadvantage
+creer|acreditar|believe
+discutir (hablar de algo)|discutir|discuss
+razón|razão|reason
+verdad|verdade|truth`,
+s:`En mi opinión, es una buena idea.|Na minha opinião, é uma boa ideia.|In my opinion, it is a good idea.
+No estoy de acuerdo contigo.|Eu não concordo com você.|I do not agree with you.
+Creo que tienes razón.|Acho que você tem razão.|I think you are right.
+Aunque es caro, vale la pena.|Embora seja caro, vale a pena.|Although it is expensive, it is worth it.
+Depende de la situación.|Depende da situação.|It depends on the situation.
+Por un lado es rápido, por otro es peligroso.|Por um lado é rápido, por outro é perigoso.|On the one hand it is fast, on the other it is dangerous.
+Entiendo tu punto, pero pienso diferente.|Entendo o seu ponto, mas penso diferente.|I understand your point, but I think differently.
+No creo que sea verdad.|Não acho que seja verdade.|I do not think it is true.`,
+d:`Edu|Acho que trabalhar em casa é melhor.|I think working from home is better.
+Lívia|Concordo em parte. A gente economiza tempo, mas fica sozinho.|I partly agree. You save time, but you are alone.
+Edu|É verdade. Embora eu goste, sinto falta da equipe.|That is true. Although I like it, I miss the team.
+Lívia|Por isso eu prefiro três dias em casa e dois no escritório.|That is why I prefer three days at home and two at the office.`,
+q:`¿Qué ventaja menciona Lívia?|Se ahorra tiempo|Se gana más|Se duerme mejor
+¿Qué prefiere Lívia?|Combinar casa y oficina|Solo la casa|Solo la oficina`,
+pt:{t:'Conectores y achar que',x:['<b>acho que</b> + verbo normal: acho que <b>é</b> bom. <b>não acho que</b> + subjuntivo: não acho que <b>seja</b> bom.','<b>embora</b> pide subjuntivo: embora <b>seja</b> caro. <b>mas, porém, no entanto</b> = pero, sin embargo.','«Estoy de acuerdo» es un solo verbo: <b>eu concordo</b>.'],
+g:`Acho que ___ uma boa ideia.|é|seja|ser
+Não acho que ___ verdade.|seja|é|será
+Embora ___ caro, eu quero.|seja|é|ser
+Eu ___ com você.|concordo|estou de acordo a|acordo
+É caro; ___, vale a pena.|no entanto|embora|além`},
+en:{t:'Although, however, so',x:['<b>although</b> une dos ideas en una frase: although it is expensive, I like it. <b>however</b> empieza otra frase y lleva coma.','<b>so</b> = así que. <b>because</b> = porque.','<b>agree</b> ya es verbo: I <b>agree</b>, nunca «I am agree». Y «tienes razón» es you <b>are right</b>.'],
+g:`I ___ with you.|agree|am agree|agreeing
+___ it is expensive, it is worth it.|Although|However|So
+It is expensive. ___, I like it.|However|Although|Because
+You ___ right.|are|have|do
+It depends ___ the price.|on|of|in`}},
+
+{n:'Noticias y sociedad',e:'Entiende y comenta las noticias',
+v:`noticia|notícia|news
+gobierno|governo|government
+ley|lei|law
+salud pública|saúde pública|public health
+medio ambiente|meio ambiente|environment
+basura|lixo|garbage
+incendio|incêndio|fire
+accidente|acidente|accident
+encuesta|pesquisa|survey
+construir|construir|build
+crisis|crise|crisis
+desarrollo|desenvolvimento|development`,
+s:`La escuela fue construida en 1990.|A escola foi construída em 1990.|The school was built in 1990.
+El café se cultiva en Colombia.|O café é cultivado na Colômbia.|Coffee is grown in Colombia.
+Nadie resultó herido en el accidente.|Ninguém ficou ferido no acidente.|Nobody was hurt in the accident.
+La nueva ley fue aprobada ayer.|A nova lei foi aprovada ontem.|The new law was passed yesterday.
+Debemos cuidar el medio ambiente.|Devemos cuidar do meio ambiente.|We must take care of the environment.
+Según la encuesta, la mayoría está a favor.|Segundo a pesquisa, a maioria é a favor.|According to the survey, the majority is in favor.
+El incendio fue causado por un rayo.|O incêndio foi causado por um raio.|The fire was caused by lightning.
+¿Leíste la noticia?|Você leu a notícia?|Did you read the news?`,
+d:`Repórter|A nova ponte foi inaugurada hoje.|The new bridge was opened today.
+Morador|Finalmente! A obra foi começada há seis anos.|Finally! The work was started six years ago.
+Repórter|O que muda para vocês?|What changes for you?
+Morador|Antes eu levava duas horas até o hospital. Agora, só vinte minutos.|Before, it took me two hours to get to the hospital. Now, only twenty minutes.`,
+q:`¿Qué se inauguró?|Un puente|Un hospital|Una escuela
+¿Cuánto tarda ahora hasta el hospital?|Veinte minutos|Dos horas|Seis horas`,
+pt:{t:'La voz pasiva',x:['<b>ser + participio</b>, que concuerda: a lei foi aprovad<b>a</b>, os livros foram vendid<b>os</b>.','Quien lo hizo lleva <b>por</b>: pelo, pela. Foi escrito <b>pela</b> Ana.','Participios irregulares: <b>feito, dito, escrito, aberto, visto, pago</b>.'],
+g:`A escola foi ___ em 1990.|construída|construído|construir
+Os livros foram ___.|vendidos|vendido|vendidas
+O texto foi escrito ___ Ana.|pela|por o|da
+O bolo foi ___ ontem.|feito|fazido|fez
+As portas ___ abertas às oito.|foram|foi|fui`},
+en:{t:'La voz pasiva',x:['<b>to be + participio</b>: coffee <b>is grown</b> here, the school <b>was built</b> in 1990.','Quien lo hizo lleva <b>by</b>: caused <b>by</b> lightning.','<b>news</b> parece plural pero es singular: the news <b>is</b> good.'],
+g:`The school was ___ in 1990.|built|build|building
+Coffee ___ grown in Colombia.|is|are|has
+The fire was caused ___ lightning.|by|for|from
+The news ___ good.|is|are|were
+The letters ___ written yesterday.|were|was|did`}},
+
+{n:'Planes y sueños',e:'Imagina, decide y cierra el B1',
+v:`propósito|propósito|purpose
+futuro|futuro|future
+lograr|conseguir|achieve
+rendirse|desistir|give up
+esfuerzo|esforço|effort
+éxito|sucesso|success
+fracaso|fracasso|failure
+decisión|decisão|decision
+mundo|mundo|world
+libertad|liberdade|freedom
+cambiar|mudar|change
+intentar|tentar|try`,
+s:`Si tuviera más tiempo, estudiaría música.|Se eu tivesse mais tempo, estudaria música.|If I had more time, I would study music.
+¿Qué harías con un millón de dólares?|O que você faria com um milhão de dólares?|What would you do with a million dollars?
+Si fuera rico, viajaría por el mundo.|Se eu fosse rico, viajaria pelo mundo.|If I were rich, I would travel the world.
+No te rindas.|Não desista.|Do not give up.
+Estoy pensando en cambiar de trabajo.|Estou pensando em mudar de emprego.|I am thinking about changing jobs.
+En cinco años voy a tener mi propia empresa.|Em cinco anos vou ter a minha própria empresa.|In five years I will have my own company.
+Vale la pena intentarlo.|Vale a pena tentar.|It is worth trying.
+Aprender un idioma toma tiempo y esfuerzo.|Aprender uma língua exige tempo e esforço.|Learning a language takes time and effort.`,
+d:`Nara|Se você pudesse morar em qualquer lugar, onde moraria?|If you could live anywhere, where would you live?
+Igor|Eu moraria perto do mar. E você?|I would live near the sea. And you?
+Nara|Eu ficaria aqui, mas teria a minha própria escola.|I would stay here, but I would have my own school.
+Igor|E por que você não tenta?|And why don't you try?
+Nara|Já comecei. No ano que vem abro a primeira turma!|I have already started. Next year I am opening the first class!`,
+q:`¿Dónde viviría Igor?|Cerca del mar|En otro país|En la montaña
+¿Cuál es el sueño de Nara?|Tener su propia escuela|Vivir en la playa|Ser rica`,
+pt:{t:'Se eu tivesse, eu faria',x:['Para imaginar: <b>se + -sse</b> y condicional con <b>-ia</b>. Se eu ti<b>vesse</b> tempo, estudar<b>ia</b>.','Regulares: falar, fala<b>sse</b>; comer, come<b>sse</b>. Irregulares: ser e ir, <b>fosse</b>; fazer, <b>fizesse</b>; poder, <b>pudesse</b>.','Compara: se eu <b>tiver</b> tempo, vou (es posible); se eu <b>tivesse</b> tempo, iria (lo imagino).'],
+g:`Se eu ___ rico, viajaria.|fosse|for|era
+Se ela tivesse tempo, ___ mais.|estudaria|estudará|estuda
+Se nós ___, iríamos.|pudéssemos|podemos|pudermos
+O que você ___ no meu lugar?|faria|fizer|fazia que
+Se ele ___ aqui, ajudaria.|estivesse|estiver|está`},
+en:{t:'Segundo condicional',x:['Para imaginar: <b>if + pasado, would + verbo</b>. If I <b>had</b> time, I <b>would</b> study.','Con to be se usa <b>were</b> para todos: if I <b>were</b> you, I would wait.','Compara: if I <b>have</b> time, I <b>will</b> go (es posible); if I <b>had</b> time, I <b>would</b> go (lo imagino).'],
+g:`If I ___ rich, I would travel.|were|am|will be
+If she had time, she ___ study.|would|will|did
+If I ___ you, I would wait.|were|am|be
+What would you ___?|do|did|doing
+I am thinking about ___ jobs.|changing|change|to change`}}
+];
+
+</script>
+<script>
+/* CONEXIÓN CON LA PLATAFORMA (opcional). Sin esto, el progreso queda en el celular del alumno.
+   Antes de este código, la plataforma puede definir:
+   window.ITMA_IDIOMAS = {
+     uid:'id del alumno', nombre:'Nombre',
+     est: <último estado guardado o null>,
+     guardar(estado){ ... },                 // se llama al terminar cada lección
+     async ranking(){ return [{nombre,xp}] }  // si existe, aparece el ranking en Retos
+   } */
+{
+const SV=window.ITMA_IDIOMAS||null, app=document.getElementById('app'), $=s=>app.querySelector(s), $$=s=>[...app.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ---------- datos ---------- */
+const L=c=>c=='pt'?1:2, NIV=['A1','A2','B1'], LEN={pt:'Portugués',en:'Inglés'};
+const filas=(t,c)=>t.split('\n').map(r=>{const p=r.split('|');return{es:p[0],t:p[L(c)]}});
+const UN={};for(const c of['pt','en'])UN[c]=CURSO.map((u,i)=>({i,n:u.n,e:u.e,v:filas(u.v,c),s:filas(u.s,c),d:u.d.split('\n').map(r=>{const p=r.split('|');return{w:p[0],t:p[L(c)]}}),q:u.q.split('\n').map(r=>r.split('|')),t:u[c].t,x:u[c].x,g:u[c].g.split('\n').map(r=>r.split('|'))}));
+/* ---------- progreso ---------- */
+const KEY='itma-idiomas-1'+(SV?':'+SV.uid:'');
+const cero=()=>({h:{},ex:[],xp:0,miss:[]});
+let S={nombre:'',c:'pt',meta:30,dias:{},cr:{},mudo:false,pt:cero(),en:cero()};
+try{const g=JSON.parse(localStorage.getItem(KEY)||'null');if(g)S={...S,...g}}catch(e){}
+if(SV){const e=SV.est;if(e&&(e.pt.xp+e.en.xp)>=(S.pt.xp+S.en.xp))S={...S,...e};S.nombre=SV.nombre||S.nombre}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const P=()=>S[S.c], U=()=>UN[S.c];
+const dia=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const racha=()=>{let n=0,k=S.dias[dia()]?0:1;while(S.dias[dia(k)]){n++;k++}return n};
+const ganar=x=>{P().xp+=x;S.dias[dia()]=(S.dias[dia()]||0)+x;save();try{SV&&SV.guardar&&SV.guardar(JSON.parse(JSON.stringify(S)))}catch(e){}};
+const nivelAbierto=n=>n==0||!!P().ex[n-1]||[0,1,2,3,4,5,6,7].every(k=>P().h[(n-1)*8+k+'-3']);
+const abierta=(u,l)=>{const n=u>>3;if(!nivelAbierto(n))return false;if(P().ex[n]||P().h[u+'-'+l]||(u%8==0&&l==0))return true;return!!P().h[l?u+'-'+(l-1):(u-1)+'-3']};
+/* ---------- utilidades ---------- */
+const mez=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const una=a=>a[Math.floor(Math.random()*a.length)];
+const lim=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[.,!?¿¡:;"…]/g,'').replace(/\s+/g,' ').trim();
+const sinT=s=>lim(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/-/g,' ');
+const icono={libro:'<path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/>',chat:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',pieza:'<path d="M4 8h5V6a2.500 2.500 0 015 0v2h6v5h-2a2.500 2.500 0 000 5h2v3H4z"/>',copa:'<path d="M7 4h10v6a5 5 0 01-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 15v5M8 20h8"/>',cand:'<path d="M5 11h14v10H5zM8 11V7a4 4 0 018 0v4"/>',x:'<path d="M5 5l14 14M19 5L5 19"/>',son:'<path d="M4 9v6h4l6 5V4L8 9zM17 9q3 3 0 6M19.500 6q6 6 0 12"/>',len:'<path d="M4 9v6h4l6 5V4L8 9zM18 10v4"/>',reloj:'<path d="M12 8v5l3 2M9 2h6"/><circle cx="12" cy="13" r="8.500"/>',duo:'<path d="M3 20a5 5 0 0110 0M11 20a5 5 0 0110 0"/><circle cx="8" cy="9" r="4"/><circle cx="16" cy="9" r="4"/>',rep:'<path d="M20 12a8 8 0 11-3-6M20 3v5h-5"/>',yo:'<path d="M4 21a8 8 0 0116 0"/><circle cx="12" cy="8" r="5"/>',atr:'<path d="M15 5l-7 7 7 7"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${icono[n]}</svg>`;
+const EST='<path d="M12 2l3 6.500 7 .8-5.200 4.800 1.400 7L12 17.600 5.800 21l1.400-7L2 9.300l7-.8z"/>';
+const stars=n=>`<span class="sts" role="img" aria-label="${n} de 3 estrellas">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24" class="${i<=n?'on':''}">${EST}</svg>`).join('')}</span>`;
+const bot=(m='ok')=>{const k=m=='mal'?'#ff7d9a':'#4be3d0',o=e=>m=='mal'?`<path d="M${e-3}-56l6 6m0-6l-6 6"/>`:m=='win'?`<path d="M${e-4}-51a4 4 0 018 0"/>`:`<circle cx="${e}" cy="-53" r="3" fill="${k}"/>`;
+return`<svg class="bot" viewBox="-30 -84 60 86" aria-hidden="true"><g stroke-linecap="round" fill="none"><path d="M6-15V-3" stroke="#b99fb4" stroke-width="7"/><path d="M-6-15V-3" stroke="#fff6ee" stroke-width="7"/><path d="${m=='win'?'M13-30L23-42':'M13-30L20-20'}" stroke="#b99fb4" stroke-width="6"/></g><rect x="-14" y="-38" width="28" height="25" rx="8" fill="#fff6ee"/><path d="M4-38h2a8 8 0 018 8v9a8 8 0 01-8 8H4z" fill="#ead2cf"/><text y="-22" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="9" fill="#2b1033">ITMA</text><path d="${m=='win'?'M-13-30L-23-42':'M-13-30L-20-20'}" stroke="#fff6ee" stroke-width="6" stroke-linecap="round"/><path d="M0-66v-9" stroke="#2b1033" stroke-width="3"/><circle cy="-77" r="4.500" fill="${m=='mal'?'#d3204f':'#ffd166'}" stroke="#2b1033"/><rect x="-25" y="-59" width="6" height="12" rx="3" fill="#0fa595"/><rect x="19" y="-59" width="6" height="12" rx="3" fill="#0fa595"/><rect x="-21" y="-68" width="42" height="30" rx="12" fill="#fff6ee"/><path d="M9-68a12 12 0 0112 12v6A12 12 0 019-38z" fill="#ead2cf"/><rect x="-16" y="-62" width="32" height="18" rx="9" fill="#2b1033"/><g stroke="${k}" stroke-width="2.600" fill="none" stroke-linecap="round">${o(-7)+o(7)}</g></svg>`};
+/* ---------- sonido y voz ---------- */
+let AC=null;function beep(ns,ty='triangle',g=.12){if(S.mudo)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();ns.forEach((n,i)=>{const t=AC.currentTime+i*.08,o=AC.createOscillator(),v=AC.createGain();o.type=ty;o.frequency.value=440*2**((n-69)/12);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(v);v.connect(AC.destination);o.start(t);o.stop(t+.22)})}catch(e){}}
+const SY=window.speechSynthesis||null;let voces=[],sinOido=false;
+const carga=()=>{try{voces=SY?SY.getVoices():[]}catch(e){voces=[]}};carga();try{SY&&SY.addEventListener&&SY.addEventListener('voiceschanged',carga)}catch(e){}
+const voz=c=>{const f=voces.filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(c)),b=c=='pt'?'pt-br':'en-us';return f.find(v=>v.lang.toLowerCase().replace('_','-')==b&&/google|natural|premium|enhanced/i.test(v.name))||f.find(v=>v.lang.toLowerCase().replace('_','-')==b)||f[0]};
+const hayVoz=()=>{carga();return!!(SY&&voz(S.c))};
+function decir(t,lento){const v=voz(S.c);if(!SY||!v)return;try{SY.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=lento?.55:.92;SY.speak(u)}catch(e){}}
+const bAu=(t,c='')=>hayVoz()?`<button class="icon au ${c}" data-di="${esc(t)}" aria-label="Escuchar">${ic('son')}</button>`:'';
+/* ---------- ejercicios ---------- */
+const opc=(ok,pool,n=3)=>{const v=new Set([lim(ok)]),r=[];for(const p of mez(pool)){if(r.length==n)break;if(!v.has(lim(p))){v.add(lim(p));r.push(p)}}return mez([ok,...r])};
+const palabrasDe=u=>[...u.v,...U()[u.i?u.i-1:1].v];
+const E={
+ esT:(u,n)=>({k:'op',key:`w${u.i}-${n}`,h:'¿Cómo se dice?',pr:u.v[n].es,ok:u.v[n].t,ops:opc(u.v[n].t,palabrasDe(u).map(x=>x.t)),dic:1}),
+ tEs:(u,n)=>({k:'op',key:`w${u.i}-${n}`,h:'¿Qué significa?',pr:u.v[n].t,au:u.v[n].t,ok:u.v[n].es,ops:opc(u.v[n].es,palabrasDe(u).map(x=>x.es))}),
+ oir:(u,n)=>({k:'op',oido:1,key:`w${u.i}-${n}`,h:'¿Qué escuchas?',au:u.v[n].t,ok:u.v[n].t,ops:opc(u.v[n].t,palabrasDe(u).map(x=>x.t)),sig:u.v[n].es}),
+ esc:(u,n)=>({k:'esc',key:`w${u.i}-${n}`,h:`Escríbelo en ${LEN[S.c].toLowerCase()}`,pr:u.v[n].es,ok:u.v[n].t}),
+ par:(u,ns)=>({k:'par',h:'Une las parejas',ps:ns.map(n=>u.v[n])}),
+ arm:(u,n)=>({k:'arm',key:`s${u.i}-${n}`,h:'Arma la frase',pr:u.s[n].es,ok:u.s[n].t,...fich(u,n)}),
+ oia:(u,n)=>({k:'arm',oido:1,key:`s${u.i}-${n}`,h:'Arma lo que escuchas',au:u.s[n].t,ok:u.s[n].t,sig:u.s[n].es,...fich(u,n)}),
+ fra:(u,n)=>({k:'op',key:`s${u.i}-${n}`,h:'¿Qué significa?',pr:u.s[n].t,au:u.s[n].t,ok:u.s[n].es,ops:opc(u.s[n].es,u.s.map(x=>x.es),2)}),
+ hue:(u,n)=>({k:'op',hueco:1,key:`g${u.i}-${n}`,h:'Completa la frase',pr:u.g[n][0],ok:u.g[n][1],ops:mez(u.g[n].slice(1)),u}),
+ dia:(u,n)=>({k:'op',dl:u.d,h:u.q[n][0],ok:u.q[n][1],ops:mez(u.q[n].slice(1))}),
+ tip:u=>({k:'tip',u})};
+function trozos(t){return t.replace(/[’]/g,"'").split(/\s+/).map(w=>w.replace(/^[¿¡"]+|[.,!?;:"]+$/g,'')).filter(Boolean).map((w,i)=>i==0&&w!='I'&&!w.startsWith("I'")?w[0].toLowerCase()+w.slice(1):w)}
+function fich(u,n){const ok=trozos(u.s[n].t),v=new Set(ok.map(lim)),x=[];for(const w of mez(u.s.flatMap((s,i)=>i==n?[]:trozos(s.t)))){if(x.length==2)break;if(!v.has(lim(w))){v.add(lim(w));x.push(w)}}return{fs:mez([...ok,...x]),sol:ok.join(' ')}}
+const deClave=k=>{const[a,b]=k.slice(1).split('-').map(Number),u=U()[a];return k[0]=='w'?una([E.esT,E.esc])(u,b):k[0]=='s'?E.arm(u,b):E.hue(u,b)};
+const NOM=['Palabras','Frases','Gramática y diálogo','Desafío'];
+function armarLeccion(u,l){const w=mez(u.v.map((_,i)=>i)),dif=w.filter(i=>lim(u.v[i].es)!=lim(u.v[i].t)),W=[...dif,...w.filter(i=>!dif.includes(i))],s=mez([0,1,2,3,4,5,6,7]),g=mez([0,1,2,3,4]);
+ if(l==0)return[E.tEs(u,W[0]),E.tEs(u,W[1]),E.esT(u,W[2]),E.par(u,W.slice(0,5)),E.oir(u,W[3]),E.esT(u,W[4]),E.tEs(u,W[5]),E.par(u,w.filter(i=>!W.slice(0,5).includes(i)).slice(0,5)),E.oir(u,W[6]),E.esT(u,W[7]),E.esc(u,W[1]),E.arm(u,0)];
+ if(l==1)return[E.fra(u,s[0]),E.arm(u,s[0]),E.fra(u,s[1]),E.oia(u,s[1]),E.par(u,W.slice(0,5)),E.arm(u,s[2]),E.arm(u,s[3]),E.esT(u,W[8]),E.oia(u,s[4]),E.arm(u,s[5]),E.oia(u,s[2]),E.arm(u,s[6])];
+ if(l==2)return[E.tip(u),...g.slice(0,3).map(n=>E.hue(u,n)),E.arm(u,s[7]),...g.slice(3).map(n=>E.hue(u,n)),E.dia(u,0),E.dia(u,1),E.arm(u,s[0]),E.oia(u,s[1]),E.esc(u,W[2])];
+ const a=[E.esc(u,W[0]),E.arm(u,s[0]),E.hue(u,g[0]),E.oia(u,s[1]),E.esc(u,W[3]),E.arm(u,s[2]),E.hue(u,g[1]),E.arm(u,s[3]),E.esc(u,W[4]),E.oia(u,s[4])];
+ for(let k=0;k<4;k++){const r=u.i?U()[Math.floor(Math.random()*u.i)]:u;a.push(k%2?E.hue(r,Math.floor(Math.random()*5)):E.arm(r,Math.floor(Math.random()*8)))}return a}
+function armarExamen(n){const us=U().slice(n*8,n*8+8),a=[];us.forEach((u,i)=>{a.push(E.hue(u,Math.floor(Math.random()*5)));a.push(i%2?E.arm(u,Math.floor(Math.random()*8)):E.esT(u,Math.floor(Math.random()*12)))});a.push(E.dia(us[3],0),E.dia(us[6],1),E.hue(us[7],0),E.arm(us[5],2));const v=new Set();return mez(a.filter(e=>!e.key||(!v.has(e.key)&&v.add(e.key))))}
+/* ---------- pantallas ---------- */
+let niv=0,tab='curso',T=[];
+const alto=()=>{T.forEach(clearInterval);T=[];try{SY&&SY.cancel()}catch(e){}};
+function ver(h){alto();document.body.dataset.c=S.c;app.innerHTML=h}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-di]');if(b)decir(b.dataset.di,b.dataset.le)});
+const top_=()=>`<div class="top"><div class="cur" role="group" aria-label="Idioma que estudias"><button data-c="pt" aria-pressed="${S.c=='pt'}">Portugués</button><button data-c="en" aria-pressed="${S.c=='en'}">Inglés</button></div>
+<span class="stat" aria-label="Racha de ${racha()} días"><svg viewBox="0 0 24 24"><path d="M13 2c1 5 6 7 6 13a7 7 0 01-14 0c0-3 2-5 3-7 1 1 2 2 2 4 3-3 3-6 3-10z" fill="${S.dias[dia()]?'#ff7a45':'#8d7480'}"/></svg>${racha()}</span><span class="stat" aria-label="${P().xp} puntos"><svg viewBox="0 0 24 24" fill="#ffd166">${EST}</svg>${P().xp}</span></div>`;
+const nav_=()=>`<nav>${[['curso','libro','Curso'],['repaso','rep','Repaso'],['retos','copa','Retos'],['yo','yo','Perfil']].map(([k,i,n])=>`<button data-t="${k}" ${tab==k?'aria-current="page"':''}>${ic(i)}${n}</button>`).join('')}</nav>`;
+function comun(){$$('[data-c]').forEach(b=>b.onclick=()=>{S.c=b.dataset.c;save();niv=donde()>>3;ir(tab)});$$('[data-t]').forEach(b=>b.onclick=()=>ir(b.dataset.t))}
+const donde=()=>{for(let n=2;n>=0;n--)if(nivelAbierto(n))for(let u=n*8;u<n*8+8;u++)for(let l=0;l<4;l++)if(!P().h[u+'-'+l])return u;return 23};
+const ESC={pt:`<svg viewBox="0 0 400 212" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="ci" x2="0" y2="1"><stop stop-color="#0fa595"/><stop offset="1" stop-color="#ffd98a"/></linearGradient></defs><path fill="url(#ci)" d="M0 0h400v212H0z"/><circle cx="196" cy="132" r="38" fill="#fff3c9"/><path d="M0 150q34-46 62-22 26-52 58 6 40 6 60 28H0zM400 150q-60-44-104 8l-20 4h124z" fill="#4fb39a"/><path d="M50 166c16-10 18-84 42-84 26 0 22 72 48 84z" fill="#0b6f64"/><path d="M92 82c26 0 22 72 48 84h-34c4-30 0-66-14-84z" fill="#07564f"/><path d="M0 164h400v48H0z" fill="#2bb9b0"/><path d="M160 172h72M176 181h42M20 178h50M286 174h40" stroke="#fff3c9" stroke-width="4" stroke-linecap="round"/><path d="M0 196q110-22 220-6t180-10v32H0z" fill="#ffe3a1"/></svg>`,
+en:`<svg viewBox="0 0 400 212" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="ci" x2="0" y2="1"><stop stop-color="#5a1f6e"/><stop offset="1" stop-color="#ff9a6b"/></linearGradient></defs><path fill="url(#ci)" d="M0 0h400v212H0z"/><circle cx="214" cy="126" r="34" fill="#ffe1b8"/><path d="M0 212v-70h26v-22h28v36h20v-54h30v40h26v-28h28v50h40v-34h34v24h30v-46h30v60h28v-28h30v14h50v58z" fill="#c9456f"/><path d="M118 212V104h8V88h8V70h6V44h4v26h6v18h8v16h8v108zM0 212v-38h34v-28h34v44h50v22zM166 212v-34h40v12h36v-46h34v68zM330 212v-52h30v-20h40v72z" fill="#6b1f5a"/><path d="M130 116h6m10 0h6m-22 16h6m10 0h6m-22 16h6m10 0h6m-22 16h6M44 158h6m6 0h6m-18 14h6M252 156h6m6 0h6m-18 14h6M370 154h6m8 0h6m-20 14h6" stroke="#ffd166" stroke-width="5"/><path d="M0 200h400v12H0z" fill="#2b1033"/></svg>`};
+const X=[0,-58,-18,52];
+function ir(t){tab=t;({curso:pCurso,repaso:pRepaso,retos:pRetos,yo:pYo})[t]()}
+function pCurso(){const ac=nivelAbierto(niv);let now=null;for(let u=niv*8;u<niv*8+8&&!now;u++)for(let l=0;l<4;l++)if(ac&&!P().h[u+'-'+l]&&abierta(u,l)){now=u+'-'+l;break}
+ ver(top_()+`<div class="scroll"><div class="hero">${ESC[S.c]}<h1>ITMA Idiomas<small>${LEN[S.c]} desde cero hasta B1</small></h1><span class="say">${S.c=='pt'?'Oi':'Hi'}!</span>${bot('win')}</div>
+ <div class="lv" role="group" aria-label="Nivel">${NIV.map((n,i)=>`<button data-n="${i}" aria-pressed="${i==niv}">${nivelAbierto(i)?'':ic('cand')}${n}</button>`).join('')}</div>
+ ${ac?'':`<div class="exam">${bot()}<div><h2>${NIV[niv]} está cerrado</h2><p>Termina ${NIV[niv-1]}, o presenta su examen si ya lo dominas.</p><button data-ex="${niv-1}">Examen ${NIV[niv-1]}</button></div></div>`}
+ ${U().slice(niv*8,niv*8+8).map(u=>`<section><div class="un"><div><h2>${u.i+1}. ${u.n}</h2><p>${u.e}</p></div><button data-g="${u.i}">Guía</button></div><div class="path">${[0,1,2,3].map(l=>{const k=u.i+'-'+l,h=P().h[k],a=abierta(u.i,l);return`<div class="nd ${a?'':'lock'} ${k==now?'now':''}" style="--x:${X[l]*(u.i%2?-1:1)}px"><button data-l="${k}" ${a?'':'aria-disabled="true"'} aria-label="${NOM[l]}${a?'':', bloqueada'}">${ic(a?['libro','chat','pieza','copa'][l]:'cand')}</button>${h?stars(h):''}<span>${k==now?'<b>Empezar: </b>':''}${NOM[l]}</span></div>`}).join('')}</div></section>`).join('')}
+ ${ac?`<div class="exam">${bot(P().ex[niv]?'win':'ok')}<div><h2>Examen ${NIV[niv]}</h2><p>${P().ex[niv]?`Aprobado con ${P().ex[niv]}%. Puedes repetirlo para mejorar.`:niv<2?`Aprueba con 80% y abre ${NIV[niv+1]}. ¿Ya sabes esto? Preséntalo de una vez.`:'Aprueba con 80% y termina el curso.'}</p><button data-ex="${niv}">${P().ex[niv]?'Repetir examen':'Presentar examen'}</button></div></div>`:''}</div>`+nav_());
+ comun();$$('[data-n]').forEach(b=>b.onclick=()=>{niv=+b.dataset.n;const y=$('.scroll').scrollTop;pCurso();$('.scroll').scrollTop=Math.min(y,212)});
+ $$('[data-g]').forEach(b=>b.onclick=()=>pGuia(U()[+b.dataset.g]));$$('[data-ex]').forEach(b=>b.onclick=()=>jugar(armarExamen(+b.dataset.ex),{ex:+b.dataset.ex}));
+ $$('[data-l]').forEach(b=>b.onclick=()=>{const[u,l]=b.dataset.l.split('-').map(Number);if(!abierta(u,l)){aviso('Termina la lección anterior para abrir esta.');return}jugar(armarLeccion(U()[u],l),{u,l})});
+ const n=$('.now');if(n&&now!=niv*8+'-0')n.scrollIntoView({block:'center'})}
+function aviso(t){const p=document.createElement('p');p.textContent=t;p.setAttribute('role','status');p.style.cssText='position:absolute;left:16px;right:16px;bottom:84px;background:#2b1033;color:#fff;font-weight:700;text-align:center;border-radius:14px;padding:12px;z-index:9';app.append(p);setTimeout(()=>p.remove(),2400)}
+const cab=(t)=>`<div class="top"><button class="icon" id="atr" aria-label="Volver">${ic('atr')}</button><h2>${t}</h2></div>`;
+const lista=a=>`<ul class="vo">${a.map(x=>`<li><span><b>${esc(x.t)}</b><small>${esc(x.es)}</small></span>${bAu(x.t)}</li>`).join('')}</ul>`;
+function pGuia(u){ver(cab(u.n)+`<div class="body"><div class="card gu"><h2>${u.t}</h2>${u.x.map(x=>`<p>${x}</p>`).join('')}</div><h2>Palabras</h2>${lista(u.v)}<h2>Frases</h2>${lista(u.s)}<h2>Diálogo</h2>${dlg(u.d)}</div>`);$('#atr').onclick=()=>ir('curso')}
+const dlg=d=>`<div class="dl">${d.map(x=>`<div class="${x.w==d[0].w?'':'r'}"><b>${x.w}</b>${esc(x.t)}</div>`).join('')}</div>`;
+function pRepaso(){const m=P().miss,vis=U().filter(u=>P().h[u.i+'-0']);
+ ver(top_()+`<div class="body"><h1>Repaso</h1><div class="card"><h2>${m.length?`${m.length} ${m.length==1?'fallo':'fallos'} por repasar`:'No tienes fallos pendientes'}</h2><p>${m.length?'Cuando aciertas uno, sale de la lista.':'Lo que falles en las lecciones se guarda aquí para que lo practiques.'}</p><button class="dark" id="rf" ${m.length?'':'disabled'}>Repasar mis fallos</button></div>
+ <div class="card"><h2>Repaso mezclado</h2><p>${vis.length?'Diez ejercicios de todo lo que ya viste.':'Se abre cuando termines tu primera lección.'}</p><button class="dark" id="rm" ${vis.length?'':'disabled'}>Empezar</button></div>
+ ${vis.length?`<h2>Mis palabras</h2>${lista(vis.slice(-4).reverse().flatMap(u=>u.v))}`:''}</div>`+nav_());comun();
+ $('#rf').onclick=()=>jugar(mez(m).slice(0,10).map(deClave),{rep:1});
+ $('#rm').onclick=()=>jugar(Array.from({length:10},(_,i)=>{const u=una(vis),r=n=>Math.floor(Math.random()*n);return i%3==0?E.arm(u,r(8)):i%3==1?E.esT(u,r(12)):P().h[u.i+'-2']?E.hue(u,r(5)):E.oir(u,r(12))}),{rep:1})}
+/* ---------- motor de la lección ---------- */
+function jugar(cola,o){cola=cola.map(cambia).filter(Boolean);const tot=cola.length;let hechos=0,mal=0,bien1=0;
+ const sale=()=>{o.rep?ir('repaso'):ir('curso')};
+ function cambia(e){if(!e.oido||(hayVoz()&&!sinOido))return e;return e.k=='arm'?{...e,oido:0,au:null,h:'Arma la frase',pr:e.sig}:{...e,oido:0,au:null,h:'¿Cómo se dice?',pr:e.sig}}
+ function sig(){if(!cola.length)return fin();const e=cola[0]=cambia(cola[0]);let resp=null,cerr=false;
+  const marco=(c,p='')=>{ver(`<div class="les"><button class="icon" id="sal" aria-label="Salir de la lección">${ic('x')}</button><div class="track" role="progressbar" aria-valuenow="${hechos}" aria-valuemax="${tot}"><i style="width:${hechos/tot*100}%;background:var(--main)"></i></div></div><div class="body ex">${c}</div><div class="pie" id="pie">${p||'<button class="dark" id="ok" disabled>Comprobar</button>'}</div>`);
+   let s=0;$('#sal').onclick=()=>{if(s)return sale();s=1;aviso('Toca otra vez para salir. Perderás esta lección.');setTimeout(()=>s=0,2500)}};
+  if(e.k=='tip'){marco(`<h2>${e.u.t}</h2><div class="card gu">${e.u.x.map(x=>`<p>${x}</p>`).join('')}</div>`,'<button class="dark" id="ok">Entendido</button>');$('#ok').onclick=()=>{cola.shift();hechos++;sig()};return}
+  const oye=e.oido?`<div class="big"><button class="icon au" data-di="${esc(e.au)}" aria-label="Escuchar">${ic('son')}</button><button class="icon au" style="width:62px;height:58px" data-le="1" data-di="${esc(e.au)}" aria-label="Escuchar despacio">${ic('len')}</button></div>`:'';
+  const enun=e.dl?dlg(e.dl):e.oido?oye:e.k=='par'?'':`<div class="pr">${bot()}<div class="b">${e.au?bAu(e.au):''}<span>${esc(e.pr).replace('___','<span id="hu" style="display:inline-block;min-width:62px;border-bottom:3px solid;text-align:center">&nbsp;</span>')}</span></div></div>`;
+  const no=e.oido?'<button class="link" id="nop">Ahora no puedo escuchar</button>':'';
+  if(e.k=='par'){let sel=null,falta=e.ps.length,err=0;const A=mez(e.ps.map((p,i)=>i)),B=mez(A);
+   marco(`<h2>${e.h}</h2><div class="pares">${A.map((a,i)=>`<button data-p="a${a}">${esc(e.ps[a].es)}</button><button data-p="b${B[i]}">${esc(e.ps[B[i]].t)}</button>`).join('')}</div>`);
+   $$('.pares button').forEach(b=>b.onclick=()=>{const[l,n]=[b.dataset.p[0],b.dataset.p.slice(1)];if(l=='b')decir(e.ps[n].t);if(!sel||sel.dataset.p[0]==l){sel&&sel.removeAttribute('aria-pressed');sel=b;b.setAttribute('aria-pressed',true);return}
+    const c=sel;sel=null;c.removeAttribute('aria-pressed');const x=e.ps[c.dataset.p.slice(1)],y=e.ps[n];if(x===y){[b,c].forEach(z=>{z.className='ok';z.disabled=true});beep([76]);if(!--falta)cierra(true,err?'Parejas completas':'')}else{err++;[b,c].forEach(z=>{z.className='no';setTimeout(()=>z.className='',500)});beep([50],'sawtooth',.06)}});return}
+  if(e.k=='op'){marco(`<h2>${esc(e.h)}</h2>${enun}<div class="ops">${e.ops.map((x,i)=>`<button data-o="${i}">${esc(x)}</button>`).join('')}</div>${no}`);
+   $$('[data-o]').forEach(b=>b.onclick=()=>{if(cerr)return;resp=e.ops[b.dataset.o];$$('[data-o]').forEach(z=>z.setAttribute('aria-pressed',z==b));if(e.hueco)$('#hu').textContent=resp;$('#ok').disabled=false;if(e.dic||e.oido)decir(resp)});
+   $('#ok').onclick=()=>{const b=resp==e.ok;$$('[data-o]').forEach(z=>{z.disabled=true;const v=e.ops[z.dataset.o];if(v==e.ok)z.className='ok';else if(v==resp)z.className='no'});cierra(b)}}
+  if(e.k=='arm'){const u=[];marco(`<h2>${e.h}</h2>${enun}<div class="linea" aria-label="Tu frase" aria-live="polite"></div><div class="fichas">${e.fs.map((f,i)=>`<button data-f="${i}">${esc(f)}</button>`).join('')}</div>${no}`);
+   const pin=()=>{$('.linea').innerHTML=u.map(i=>`<button data-q="${i}">${esc(e.fs[i])}</button>`).join('');$$('[data-f]').forEach(b=>b.disabled=cerr||u.includes(+b.dataset.f));$('#ok')&&($('#ok').disabled=!u.length);$$('[data-q]').forEach(b=>b.onclick=()=>{if(cerr)return;u.splice(u.indexOf(+b.dataset.q),1);pin()})};
+   $$('[data-f]').forEach(b=>b.onclick=()=>{u.push(+b.dataset.f);decir(e.fs[b.dataset.f]);pin()});
+   $('#ok').onclick=()=>{const r=u.map(i=>e.fs[i]).join(' ');cerr=true;pin();cierra(lim(r)==lim(e.sol))}}
+  if(e.k=='esc'){marco(`<h2>${e.h}</h2>${enun}<input id="tx" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Tu respuesta" placeholder="Escribe aquí">`);const t=$('#tx');t.oninput=()=>$('#ok').disabled=!t.value.trim();t.onkeydown=x=>{if(x.key=='Enter'&&t.value.trim()&&!cerr){x.preventDefault();$('#ok').click()}};
+   $('#ok').onclick=()=>{const b=sinT(t.value)==sinT(e.ok);t.disabled=true;cierra(b,b&&lim(t.value)!=lim(e.ok)?`Fíjate cómo se escribe: ${e.ok}`:'')}}
+  if(no)$('#nop').onclick=()=>{sinOido=true;try{SY.cancel()}catch(x){}sig()};
+  if(e.oido)setTimeout(()=>decir(e.au),250);else if(e.au)setTimeout(()=>decir(e.au),250);
+  function cierra(b,nota){if(cerr&&e.k!='arm')return;cerr=true;const m=P().miss,k=e.key;
+   if(b){beep([72,79]);hechos++;if(!e.otra)bien1++;if(o.rep&&k&&m.includes(k))m.splice(m.indexOf(k),1)}
+   else{beep([55,50],'sawtooth',.07);mal++;if(k&&!m.includes(k)){m.push(k);if(m.length>60)m.shift()}}
+   save();cola.shift();if(!b){if(o.ex==null)cola.push({...e,otra:1,fs:e.fs&&mez(e.fs),ops:e.ops&&mez(e.ops)});else hechos++}
+   $('.track i').style.width=hechos/tot*100+'%';
+   const full=e.hueco?e.pr.replace('___',e.ok):e.ok,p=$('#pie');p.className='pie '+(b?'si':'mal');
+   p.innerHTML=`<div class="row"><div class="g" role="status"><h3>${b?una(['¡Muy bien!','¡Correcto!','¡Eso es!','¡Así se dice!']):'La respuesta es:'}</h3>${b?`<p>${esc(nota||(e.hueco?full:e.oido?e.sig:''))}</p>`:`<p style="font-size:18px;font-weight:500">${esc(full)}</p>${e.sig?`<p>${esc(e.sig)}</p>`:''}`}</div>${e.k!='par'&&!e.dl&&(e.k!='op'||e.hueco||e.dic||e.oido)?bAu(full):''}</div><button class="dark" id="con">Continuar</button>`;
+   $('#con').onclick=sig;$('#con').focus({preventScroll:true});if(e.hueco||(e.k=='arm'&&!e.oido))decir(full)}}
+ function fin(){let h1,tx='',est=0,xp;
+  if(o.ex!=null){const pc=Math.round(bien1/tot*100),ok=pc>=80,ya=P().ex[o.ex];xp=ok?(ya?10:50):5;if(ok)P().ex[o.ex]=Math.max(ya||0,pc);h1=ok?`¡${NIV[o.ex]} aprobado!`:'Casi lo logras';tx=ok?(o.ex<2?`Ya tienes abierto el nivel ${NIV[o.ex+1]}.`:'Terminaste el curso completo.'):'Necesitas 80%. Tus fallos quedaron en Repaso.';est=ok?3:0;if(ok&&!ya)niv=Math.min(2,o.ex+1);
+   ganar(xp);final([['Resultado',pc+'%'],['Puntos','+'+xp]])}
+  else if(o.rep){xp=8;h1='Repaso listo';tx=P().miss.length?`Te quedan ${P().miss.length} por repasar.`:'No te quedan fallos pendientes.';ganar(xp);final([['Puntos','+'+xp]],1)}
+  else{const k=o.u+'-'+o.l,ya=P().h[k];est=mal==0?3:mal<3?2:1;P().h[k]=Math.max(ya||0,est);xp=ya?6:10+est*2;h1=est==3?'¡Perfecto!':'¡Lección lista!';tx=est==3?'Sin un solo fallo.':'Repítela sin fallar para sacar 3 estrellas.';ganar(xp);final([['Puntos','+'+xp],['Racha',racha()+(racha()==1?' día':' días')]])}
+  function final(ds,sinE){const bueno=o.ex==null||est;ver(`<div class="body fin">${bueno?bot('win'):bot('mal')}<h1>${h1}</h1>${sinE||o.ex!=null?'':stars(est)}<p>${tx}</p><div class="row">${ds.map(d=>`<div><div class="num">${d[1]}</div><p>${d[0]}</p></div>`).join('')}</div><button class="dark" id="con" style="min-width:240px">Continuar</button></div>`);
+   if(bueno){beep([60,64,67,72,76,79]);if(!calm)app.insertAdjacentHTML('beforeend',`<div class="conf">${Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;animation-delay:${Math.random()}s;background:${['#ff7a45','#0fa595','#d3204f','#fff','#2b1033'][i%5]}"></i>`).join('')}</div>`)}
+   $('#con').onclick=sale}}
+ sig()}
+/* ---------- retos ---------- */
+const banco=()=>{const v=U().filter(u=>P().h[u.i+'-0']);const w=(v.length?v:[U()[0]]).flatMap(u=>u.v);const s=new Set();return w.filter(x=>lim(x.es)!=lim(x.t)&&!s.has(x.es)&&s.add(x.es))};
+function pRetos(){ver(top_()+`<div class="body"><h1>Retos</h1><button class="rt" id="cr">${ic('reloj')}<span><b>Contrarreloj</b>60 segundos. ¿Cuántas palabras aciertas?<br>Tu récord: ${S.cr[S.c]||0}</span></button><button class="rt" id="du">${ic('duo')}<span><b>Duelo en un celular</b>Pongan el celular en medio, uno a cada lado. Gana quien llegue a 7.</span></button><p>Los retos usan las palabras de las unidades que ya empezaste.</p>${SV&&SV.ranking?'<div class="card"><h2>Ranking</h2><ol class="rk" id="rk"><li>Cargando…</li></ol></div>':''}</div>`+nav_());comun();$('#cr').onclick=contra;$('#du').onclick=duelo;
+ if(SV&&SV.ranking)Promise.resolve().then(()=>SV.ranking()).then(r=>{const o=$('#rk');if(o)o.innerHTML=r.slice(0,20).map((x,i)=>`<li><b>${i+1}</b><span>${esc(x.nombre)}</span><b>${Number(x.xp)||0}</b></li>`).join('')||'<li>Aún no hay puntos este mes.</li>'}).catch(()=>{const o=$('#rk');if(o)o.innerHTML='<li>No se pudo cargar. Revisa tu internet.</li>'})}
+function contra(){const b=banco();let n=0,q,fin=Date.now()+60000,ult=null;ver(`<div class="les"><button class="icon" id="sal" aria-label="Salir">${ic('x')}</button><div class="track"><i style="width:100%;background:var(--main);transition:none"></i></div><b class="num" id="pt">0</b></div><div class="body ex" id="z"></div>`);$('#sal').onclick=()=>ir('retos');
+ const nue=()=>{do q=una(b);while(q===ult);ult=q;const inv=Math.random()<.5,ok=inv?q.es:q.t,os=opc(ok,b.map(x=>inv?x.es:x.t));$('#z').innerHTML=`<h1 style="text-align:center;font-size:38px;padding:26px 0">${esc(inv?q.t:q.es)}</h1><div class="ops">${os.map(o=>`<button>${esc(o)}</button>`).join('')}</div>`;$$('#z button').forEach((x,i)=>x.onclick=()=>{$$('#z button').forEach(y=>y.disabled=true);if(os[i]==ok){n++;$('#pt').textContent=n;x.className='ok';beep([76]);setTimeout(()=>$('#z')&&nue(),180)}else{x.className='no';$$('#z button')[os.indexOf(ok)].className='ok';beep([50],'sawtooth',.06);setTimeout(()=>$('#z')&&nue(),900)}})};nue();
+ T.push(setInterval(()=>{const r=fin-Date.now();if(r>0){$('.track i').style.width=r/600+'%';return}const rec=n>(S.cr[S.c]||0);if(rec)S.cr[S.c]=n;const xp=Math.min(10,Math.floor(n/2));xp?ganar(xp):save();ver(`<div class="body fin">${bot(n?'win':'ok')}<h1>${n} ${n==1?'palabra':'palabras'}</h1><p>${rec?'¡Nuevo récord!':'Tu récord es '+(S.cr[S.c]||0)+'.'}</p><p>+${xp} puntos</p><button class="dark" id="a">Jugar otra vez</button><button id="b">Volver a retos</button></div>`);$('#a').onclick=contra;$('#b').onclick=()=>ir('retos')},100))}
+function duelo(){const b=banco(),pt=[0,0];let ult=null;const la=j=>`<section data-j="${j}"><div class="num"><span>Jugador ${j+1}</span><span id="p${j}">0</span></div><div class="ops"></div></section>`;
+ ver(`<div class="duo">${la(1)}<div class="mid"><b></b><button class="icon" id="sal" aria-label="Salir">${ic('x')}</button><b></b></div>${la(0)}</div>`);$('#sal').onclick=()=>ir('retos');
+ const nue=()=>{if(!$('.duo'))return;let q;do q=una(b);while(q===ult);ult=q;const os=opc(q.t,b.map(x=>x.t)),f=[0,0];$$('.mid b').forEach(x=>x.textContent=q.es);let ya=false;
+  $$('.duo section').forEach(s=>{const j=+s.dataset.j,o=s.querySelector('.ops');o.innerHTML=os.map(x=>`<button>${esc(x)}</button>`).join('');[...o.children].forEach((x,i)=>x.onclick=()=>{if(ya||f[j])return;if(os[i]==q.t){ya=true;x.className='ok';beep([72,79]);pt[j]++;$('#p'+j).textContent=pt[j];setTimeout(()=>pt[j]>6?gana(j):nue(),900)}else{f[j]=1;x.className='no';beep([50],'sawtooth',.06);[...o.children].forEach(z=>z.disabled=true);if(f[1-j]){ya=true;$$('.duo .ops').forEach(z=>z.children[os.indexOf(q.t)].className='ok');setTimeout(nue,1500)}}})})};
+ const gana=j=>{if(!$('.duo'))return;beep([60,64,67,72,76]);ver(`<div class="body fin">${bot('win')}<h1>Gana el jugador ${j+1}</h1><div class="num">${pt[0]} a ${pt[1]}</div><button class="dark" id="a">Revancha</button><button id="b">Volver a retos</button></div>`);$('#a').onclick=duelo;$('#b').onclick=()=>ir('retos')};nue()}
+/* ---------- perfil ---------- */
+function pYo(){const h=S.dias[dia()]||0,tot=Object.keys(P().h).length;ver(top_()+`<div class="body"><div class="row"><h1 class="g">${esc(S.nombre||'Mi perfil')}</h1></div>
+ <div class="card"><h2>Meta de hoy: ${Math.min(h,S.meta)} de ${S.meta} puntos</h2><div class="track"><i style="width:${Math.min(100,h/S.meta*100)}%;background:#e29a00"></i></div><div class="meta" role="group" aria-label="Meta diaria">${[[15,'Suave'],[30,'Normal'],[60,'Intensa']].map(m=>`<button data-m="${m[0]}" aria-pressed="${S.meta==m[0]}">${m[1]}</button>`).join('')}</div>
+ <div class="sem">${[6,5,4,3,2,1,0].map(n=>{const d=new Date();d.setDate(d.getDate()-n);return`<span><i class="${S.dias[dia(n)]?'on':''}"></i>${'DLMMJVS'[d.getDay()]}</span>`}).join('')}</div></div>
+ <div class="card"><h2>${LEN[S.c]}: ${tot} de 96 lecciones</h2>${NIV.map((n,i)=>{let k=0;for(let u=i*8;u<i*8+8;u++)for(let l=0;l<4;l++)if(P().h[u+'-'+l])k++;return`<div class="row"><b style="width:30px">${n}</b><div class="track g"><i style="width:${k/32*100}%;background:var(--main)"></i></div><span>${P().ex[i]?'Aprobado':k+'/32'}</span></div>`}).join('')}<p style="font-size:14px">Los niveles son metas internas del curso, no un certificado oficial.</p></div>
+ ${hayVoz()?'':`<div class="card"><h2>Sin voz en este celular</h2><p>No hay una voz de ${LEN[S.c].toLowerCase()} disponible aquí, así que los ejercicios de escuchar se cambian por ejercicios de leer. Prueba abriendo la página en Chrome o Safari.</p></div>`}
+ <button id="mu">Efectos de sonido: ${S.mudo?'apagados':'encendidos'}</button>${SV?'':'<button id="no">Cambiar nombre</button>'}<button class="link" id="re">Borrar mi progreso de ${LEN[S.c].toLowerCase()}</button></div>`+nav_());comun();
+ $$('[data-m]').forEach(b=>b.onclick=()=>{S.meta=+b.dataset.m;save();pYo()});$('#mu').onclick=()=>{S.mudo=!S.mudo;save();pYo()};if($('#no'))$('#no').onclick=()=>pBien();
+ let s=0;$('#re').onclick=e=>{if(!s){s=1;e.target.textContent='Toca otra vez para borrarlo. No se puede deshacer.';return}S[S.c]=cero();niv=0;save();pYo()}}
+function pBien(){ver(`<div class="body bien">${bot('win')}<h1>ITMA Idiomas</h1><form class="card" id="f"><label for="nom"><b>¿Cómo te llamas?</b></label><input id="nom" maxlength="24" autocomplete="given-name" value="${esc(S.nombre)}"><b>¿Qué quieres aprender?</b><div class="meta" role="group">${['pt','en'].map(c=>`<button type="button" data-k="${c}" aria-pressed="${S.c==c}">${LEN[c]}</button>`).join('')}</div><button class="dark">Empezar</button></form></div>`);
+ const g=()=>{S.nombre=$('#nom').value.trim()};$$('[data-k]').forEach(b=>b.onclick=()=>{g();S.c=b.dataset.k;pBien()});$('#f').onsubmit=e=>{e.preventDefault();g();S.nombre=S.nombre||'Alumno';save();niv=donde()>>3;ir('curso')}}
+if(/^#prueba$/.test(location.hash))window.__t={UN,S,armarLeccion,armarExamen,jugar,ir,trozos,E,lim};
+if(S.nombre){niv=donde()>>3;ir('curso')}else pBien();
+}
+</script>
+</body>
+</html>
